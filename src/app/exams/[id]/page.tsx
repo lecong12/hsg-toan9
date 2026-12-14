@@ -8,7 +8,7 @@ type ExamDocument = {
   title: string;
   school_year: string | null;
   province: string | null;
-  document: { file_url: string | null; original_filename: string | null; verification_status: string | null } | null;
+  document: { file_url: string | null; original_filename: string | null; verification_status: string | null }[];
 };
 
 export default async function ExamDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -19,7 +19,8 @@ export default async function ExamDetailPage({ params }: { params: Promise<{ id:
     .eq("id", id).maybeSingle();
   if (error || !data) notFound();
   const exam = data as unknown as ExamDocument;
-  const url = exam.document?.file_url;
+  const document = exam.document?.[0];
+  const url = document?.file_url;
   const isPdf = !!url && url.toLowerCase().split("?")[0].endsWith(".pdf");
   return <main>
     <div className="page-intro">
@@ -36,6 +37,6 @@ export default async function ExamDetailPage({ params }: { params: Promise<{ id:
       <iframe title={exam.title} src={isPdf ? url : url} className="document-frame" loading="lazy" referrerPolicy="no-referrer"/>
       <p className="document-fallback">Nếu tài liệu không hiển thị trong khung (do website nguồn chặn nhúng), hãy chọn <a href={url} target="_blank" rel="noopener noreferrer">Mở nguồn gốc</a> để xem trực tiếp.</p>
     </section> : <div className="empty-state"><strong>Chưa có đường dẫn tài liệu</strong>Đề thi này hiện chưa có tệp hoặc trang nguồn được lưu.</div>}
-    {exam.document?.verification_status && <p className="exam-verification">Tình trạng tài liệu: {exam.document.verification_status}</p>}
+    {document?.verification_status && <p className="exam-verification">Tình trạng tài liệu: {document.verification_status}</p>}
   </main>;
 }
