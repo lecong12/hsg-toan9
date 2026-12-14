@@ -1,0 +1,41 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+type ExamDocument = {
+  id: string;
+  business_code: string;
+  title: string;
+  school_year: string | null;
+  province: string | null;
+  document: { file_url: string | null; original_filename: string | null; verification_status: string | null } | null;
+};
+
+export default async function ExamDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.from("exams")
+    .select("id,business_code,title,school_year,province,document:documents(file_url,original_filename,verification_status)")
+    .eq("id", id).maybeSingle();
+  if (error || !data) notFound();
+  const exam = data as unknown as ExamDocument;
+  const url = exam.document?.file_url;
+  const isPdf = !!url && url.toLowerCase().split("?")[0].endsWith(".pdf");
+  return <main>
+    <div className="page-intro">
+      <p className="eyebrow">Ngân hàng tri thức · Nội dung đề thi</p>
+      <h1>{exam.title}</h1>
+      <p>{exam.business_code} {exam.province ? ` · ${exam.province}` : ""} {exam.school_year ? ` · Năm học ${exam.school_year}` : ""}</p>
+    </div>
+    <div className="document-toolbar">
+      <Link className="back-link" href="/exams">← Quay lại danh sách đề thi</Link>
+      {url && <a className="exam-document-link" href={url} target="_blank" rel="noopener noreferrer">Mở nguồn gốc ↗</a>}
+    </div>
+    {url ? <section className="document-viewer">
+      <div className="document-viewer-heading">{isPdf ? "Bản PDF đề thi" : "Trang nội dung đề thi từ nguồn"}</div>
+      <iframe title={exam.title} src={isPdf ? url : url} className="document-frame" loading="lazy" referrerPolicy="no-referrer"/>
+      <p className="document-fallback">Nếu tài liệu không hiển thị trong khung (do website nguồn chặn nhúng), hãy chọn <a href={url} target="_blank" rel="noopener noreferrer">Mở nguồn gốc</a> để xem trực tiếp.</p>
+    </section> : <div className="empty-state"><strong>Chưa có đường dẫn tài liệu</strong>Đề thi này hiện chưa có tệp hoặc trang nguồn được lưu.</div>}
+    {exam.document?.verification_status && <p className="exam-verification">Tình trạng tài liệu: {exam.document.verification_status}</p>}
+  </main>;
+}
