@@ -35,6 +35,7 @@ type IdRow = { id: string; business_code: string };
 const must=async<T>(p:PromiseLike<{data:T|null,error:unknown}>)=>{const {data,error}=await p;if(error)throw error;return data;};
 const upsert=async(table:string,records:Row[],conflict="business_code")=>{for(let i=0;i<records.length;i+=100)await must(db.from(table).upsert(records.slice(i,i+100),{onConflict:conflict}));};
 const job=await must<{id:string}>(db.from("import_jobs").insert({filename:file,status:"VALIDATING",row_counts:counts}).select("id").single());
+if(!job)throw new Error("Không tạo được import job.");
 const sourceRows=data.Nguon.map(r=>({business_code:str(r.MaNguon),name:str(r.TenNguon)??String(r.MaNguon),source_type:str(r.LoaiNguon),organization:str(r.DonVi),url:str(r.URLGoc),scope:str(r.PhamVi),reliability:str(r.DoTinCay),checked_at:str(r.NgayKiemTra),notes:str(r.GhiChu),access_status:str(r.TrangThaiTruyCap),raw_data:r}));
 await upsert("sources",sourceRows);
 const sourceIds=new Map((await must(db.from("sources").select("id,business_code"))??[]).map((r:IdRow)=>[r.business_code,r.id]));
