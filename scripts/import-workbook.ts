@@ -34,6 +34,7 @@ const db=createClient(url,key,{auth:{persistSession:false}});
 type IdRow = { id: string; business_code: string };
 const must=async<T>(p:PromiseLike<{data:T|null,error:unknown}>)=>{const {data,error}=await p;if(error)throw error;return data;};
 const upsert=async(table:string,records:Row[],conflict="business_code")=>{for(let i=0;i<records.length;i+=100)await must(db.from(table).upsert(records.slice(i,i+100),{onConflict:conflict}));};
+async function importWorkbook() {
 const job=await must<{id:string}>(db.from("import_jobs").insert({filename:file,status:"VALIDATING",row_counts:counts}).select("id").single());
 if(!job)throw new Error("Không tạo được import job.");
 const sourceRows=data.Nguon.map(r=>({business_code:str(r.MaNguon),name:str(r.TenNguon)??String(r.MaNguon),source_type:str(r.LoaiNguon),organization:str(r.DonVi),url:str(r.URLGoc),scope:str(r.PhamVi),reliability:str(r.DoTinCay),checked_at:str(r.NgayKiemTra),notes:str(r.GhiChu),access_status:str(r.TrangThaiTruyCap),raw_data:r}));
@@ -75,3 +76,10 @@ await must(db.from("import_jobs").update({status:"IMPORTED",finished_at:new Date
 const count=async(table:string)=>{const {count,error}=await db.from(table).select("*",{count:"exact",head:true});if(error)throw error;return count??0;};
 const actual={sources:await count("sources"),documents:await count("documents"),exams:await count("exams"),topics:await count("topics"),methods:await count("methods"),question_sets:await count("question_sets"),questions:await count("questions"),solutions:await count("solutions"),workbook_logs:await count("workbook_logs"),dictionary_values:await count("dictionary_values")};
 console.log(JSON.stringify({status:"IMPORTED",workbookCounts:counts,expectedSolutions:solutionRows.length,expectedQuestions:data.BaiToan.length,actualCounts:actual,importJobId:job.id},null,2));
+
+}
+
+importWorkbook().catch((error: unknown) => {
+  console.error(error);
+  process.exit(1);
+});
