@@ -24,6 +24,12 @@ const codes=(s:string,k:string)=>new Set(data[s].map(r=>str(r[k])).filter(Boolea
 const exam=codes("DeThi","MaDe"),src=codes("Nguon","MaNguon"),method=codes("PhuongPhap","MaPP"),topic=codes("ChuyenDe","MaCD"),set=codes("BoDe","MaBoDe");
 data.BaiToan.forEach((r,i)=>{for(const [f,valid] of [["MaDeNguon",exam],["MaPP",method],["MaCD",topic],["MaBoDe",set]] as const){const v=str(r[f]);if(v&&!valid.has(v))errors.push(`BaiToan dòng ${i+2}: ${f} không tồn tại: ${v}`);}});
 data.DeThi.forEach((r,i)=>{const v=str(r.MaNguon);if(v&&!src.has(v))errors.push(`DeThi dòng ${i+2}: MaNguon không tồn tại: ${v}`);});
+const questionCodes=codes("BaiToan","MaBai");
+data.BoDe.forEach((r,i)=>{for(const code of split(r.BaiToanUngDung)){if(!questionCodes.has(code))errors.push(`BoDe dòng ${i+2}: BaiToanUngDung không tồn tại: ${code}`);}});
+data.PhuongPhap.forEach((r,i)=>{for(const code of split(r.MaChuyenDeLienQuan)){if(!topic.has(code))errors.push(`PhuongPhap dòng ${i+2}: MaChuyenDeLienQuan không tồn tại: ${code}`);}});
+data.ChuyenDe.forEach((r,i)=>{for(const code of split(r.PhuongPhapTrongTam)){if(!method.has(code))errors.push(`ChuyenDe dòng ${i+2}: PhuongPhapTrongTam không tồn tại: ${code}`);}});
+data.ChuyenDe.forEach((r,i)=>{for(const code of split(r.BoDeCanThiet)){if(!set.has(code))errors.push(`ChuyenDe dòng ${i+2}: BoDeCanThiet không tồn tại: ${code}`);}});
+
 const counts=Object.fromEntries(sheets.map(s=>[s,data[s].length]));
 console.log(JSON.stringify({mode:commit?"COMMIT":"DRY_RUN",counts,total:Object.values(counts).reduce((a,b)=>a+b,0),errors:errors.slice(0,100),errorCount:errors.length},null,2));
 if(errors.length)process.exit(1);
@@ -37,6 +43,7 @@ const upsert=async(table:string,records:Row[],conflict="business_code")=>{for(le
 async function importWorkbook() {
 const job=await must<{id:string}>(db.from("import_jobs").insert({filename:file,status:"VALIDATING",row_counts:counts}).select("id").single());
 if(!job)throw new Error("Không tạo được import job.");
+try {
 const sourceRows=data.Nguon.map(r=>({business_code:str(r.MaNguon),name:str(r.TenNguon)??String(r.MaNguon),source_type:str(r.LoaiNguon),organization:str(r.DonVi),url:str(r.URLGoc),scope:str(r.PhamVi),reliability:str(r.DoTinCay),checked_at:str(r.NgayKiemTra),notes:str(r.GhiChu),access_status:str(r.TrangThaiTruyCap),raw_data:r}));
 await upsert("sources",sourceRows);
 const sourceIds=new Map((await must(db.from("sources").select("id,business_code"))??[]).map((r:IdRow)=>[r.business_code,r.id]));
@@ -76,6 +83,19 @@ await must(db.from("import_jobs").update({status:"IMPORTED",finished_at:new Date
 const count=async(table:string)=>{const {count,error}=await db.from(table).select("*",{count:"exact",head:true});if(error)throw error;return count??0;};
 const actual={sources:await count("sources"),documents:await count("documents"),exams:await count("exams"),topics:await count("topics"),methods:await count("methods"),question_sets:await count("question_sets"),questions:await count("questions"),solutions:await count("solutions"),workbook_logs:await count("workbook_logs"),dictionary_values:await count("dictionary_values")};
 console.log(JSON.stringify({status:"IMPORTED",workbookCounts:counts,expectedSolutions:solutionRows.length,expectedQuestions:data.BaiToan.length,actualCounts:actual,importJobId:job.id},null,2));
+} catch (error) {
+  const message = error instanceof Error ? error.message : String(error);
+  try {
+    await db.from("import_jobs").update({
+      status: "FAILED",
+      error_report: [{ message }],
+      finished_at: new Date().toISOString(),
+    }).eq("id", job.id);
+  } catch (statusError) {
+    console.error("Không cập nhật được trạng thái import job:", statusError);
+  }
+  throw error;
+}
 
 }
 
