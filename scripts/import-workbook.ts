@@ -16,6 +16,7 @@ if(missing.length) throw new Error("Thiếu sheet: "+missing.join(", "));
 const rows=(s:string):Row[]=>XLSX.utils.sheet_to_json<Row>(wb.Sheets[s],{defval:null,raw:false});
 const data=Object.fromEntries(sheets.map(s=>[s,rows(s)])) as Record<string,Row[]>;
 const str=(v:unknown):string|null=>v===null||v===undefined||String(v).trim()===""?null:String(v).trim();
+const dateOnly=(v:unknown):string|null=>{const value=str(v);if(!value)return null;const dmy=value.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(dmy)return `${dmy[3]}-${dmy[2].padStart(2,"0")}-${dmy[1].padStart(2,"0")}`;const iso=value.match(/^(\d{4}-\d{2}-\d{2})/);return iso?iso[1]:value;};
 const split=(v:unknown)=>String(v??"").split(/[;；,，]/).map(x=>x.trim()).filter(Boolean);
 const errors:string[]=[];
 const unique=(sheet:string,key:string)=>{const seen=new Set<string>();data[sheet].forEach((r,i)=>{const k=str(r[key]);if(!k)errors.push(`${sheet} dòng ${i+2}: thiếu ${key}`);else if(seen.has(k))errors.push(`${sheet} dòng ${i+2}: trùng ${key}=${k}`);else seen.add(k);});};
@@ -44,13 +45,13 @@ async function importWorkbook() {
 const job=await must<{id:string}>(db.from("import_jobs").insert({filename:file,status:"VALIDATING",row_counts:counts}).select("id").single());
 if(!job)throw new Error("Không tạo được import job.");
 try {
-const sourceRows=data.Nguon.map(r=>({business_code:str(r.MaNguon),name:str(r.TenNguon)??String(r.MaNguon),source_type:str(r.LoaiNguon),organization:str(r.DonVi),url:str(r.URLGoc),scope:str(r.PhamVi),reliability:str(r.DoTinCay),checked_at:str(r.NgayKiemTra),notes:str(r.GhiChu),access_status:str(r.TrangThaiTruyCap),raw_data:r}));
+const sourceRows=data.Nguon.map(r=>({business_code:str(r.MaNguon),name:str(r.TenNguon)??String(r.MaNguon),source_type:str(r.LoaiNguon),organization:str(r.DonVi),url:str(r.URLGoc),scope:str(r.PhamVi),reliability:str(r.DoTinCay),checked_at:dateOnly(r.NgayKiemTra),notes:str(r.GhiChu),access_status:str(r.TrangThaiTruyCap),raw_data:r}));
 await upsert("sources",sourceRows);
 const sourceIds=new Map((await must(db.from("sources").select("id,business_code"))??[]).map((r:IdRow)=>[r.business_code,r.id]));
-const docs=data.DeThi.filter(r=>str(r.TenTepGoc)||str(r.NguonURL)).map(r=>({business_code:`DOC-${r.MaDe}`,source_id:sourceIds.get(str(r.MaNguon)??"")??null,title:str(r.TenKyThi)??String(r.MaDe),original_filename:str(r.TenTepGoc),file_url:str(r.NguonURL),page_count:Number(r.SoTrang)||null,collected_at:str(r.NgayThuThap),verification_status:str(r.TrangThaiKiemTra),notes:str(r.GhiChu),raw_data:r}));
+const docs=data.DeThi.filter(r=>str(r.TenTepGoc)||str(r.NguonURL)).map(r=>({business_code:`DOC-${r.MaDe}`,source_id:sourceIds.get(str(r.MaNguon)??"")??null,title:str(r.TenKyThi)??String(r.MaDe),original_filename:str(r.TenTepGoc),file_url:str(r.NguonURL),page_count:Number(r.SoTrang)||null,collected_at:dateOnly(r.NgayThuThap),verification_status:str(r.TrangThaiKiemTra),notes:str(r.GhiChu),raw_data:r}));
 await upsert("documents",docs);
 const docIds=new Map((await must(db.from("documents").select("id,business_code"))??[]).map((r:IdRow)=>[r.business_code,r.id]));
-const examRows=data.DeThi.map(r=>({business_code:str(r.MaDe),title:str(r.TenKyThi)??String(r.MaDe),school_year:str(r.NamHoc),province:str(r.TinhThanh),exam_level:str(r.CapThi),organizer:str(r.DonViToChuc),subject:str(r.MonThi),duration:str(r.ThoiGianLamBai),score_scale:str(r.ThangDiem),exam_type:str(r.LoaiDe),source_id:sourceIds.get(str(r.MaNguon)??"")??null,document_id:docIds.get(`DOC-${r.MaDe}`)??null,collected_at:str(r.NgayThuThap),verification_status:str(r.TrangThaiKiemTra),notes:str(r.GhiChu),raw_data:r}));
+const examRows=data.DeThi.map(r=>({business_code:str(r.MaDe),title:str(r.TenKyThi)??String(r.MaDe),school_year:str(r.NamHoc),province:str(r.TinhThanh),exam_level:str(r.CapThi),organizer:str(r.DonViToChuc),subject:str(r.MonThi),duration:str(r.ThoiGianLamBai),score_scale:str(r.ThangDiem),exam_type:str(r.LoaiDe),source_id:sourceIds.get(str(r.MaNguon)??"")??null,document_id:docIds.get(`DOC-${r.MaDe}`)??null,collected_at:dateOnly(r.NgayThuThap),verification_status:str(r.TrangThaiKiemTra),notes:str(r.GhiChu),raw_data:r}));
 await upsert("exams",examRows);
 const examIds=new Map((await must(db.from("exams").select("id,business_code"))??[]).map((r:IdRow)=>[r.business_code,r.id]));
 const topicRows=data.ChuyenDe.map(r=>({business_code:str(r.MaCD),name:str(r.TenChuyenDe)??String(r.MaCD),domain:str(r.LinhVuc),scope:str(r.PhamViKienThuc),foundation:str(r.KienThucNen),problem_types:str(r.CacDangToan),learning_content:str(r.TaiLieuMarkdown),status:str(r.TrangThai),version:str(r.MaPhienBan),raw_data:r}));
@@ -76,7 +77,7 @@ for(let i=0;i<setLinks.length;i+=100)await must(db.from("question_set_questions"
 const methodTopicLinks=[...data.PhuongPhap.flatMap(r=>split(r.MaChuyenDeLienQuan).map(code=>({method_id:methodIds.get(str(r.MaPP)??""),topic_id:topicIds.get(code)}))),...data.ChuyenDe.flatMap(r=>split(r.PhuongPhapTrongTam).map(code=>({method_id:methodIds.get(code),topic_id:topicIds.get(str(r.MaCD)??"")})))].filter(r=>r.method_id&&r.topic_id);
 for(let i=0;i<methodTopicLinks.length;i+=100)await must(db.from("method_topics").upsert(methodTopicLinks.slice(i,i+100),{onConflict:"method_id,topic_id"}));
 await must(db.from("dictionary_values").upsert(data.DanhMuc.map(r=>({category_type:str(r.LoaiDanhMuc),value:str(r.GiaTri),description:str(r.MoTa),raw_data:r})),{onConflict:"category_type,value"}));
-await must(db.from("workbook_logs").upsert(data.NhatKy.map((r,i)=>({row_key:`${str(r.MaLog)??"LOG"}-${i+2}`,business_code:str(r.MaLog),changed_on:str(r.NgayCapNhat),category:str(r.HangMuc),action:str(r.HanhDong),before_count:Number(r.SoBanGhiTruoc)||null,after_count:Number(r.SoBanGhiSau)||null,actor:str(r.NguoiThucHien),notes:str(r.GhiChu),related_file:str(r.TepLienQuan),post_check:str(r.KiemTraSauCapNhat),remaining_items:str(r.TonTaiConLai),raw_data:r})),{onConflict:"row_key"}));
+await must(db.from("workbook_logs").upsert(data.NhatKy.map((r,i)=>({row_key:`${str(r.MaLog)??"LOG"}-${i+2}`,business_code:str(r.MaLog),changed_on:dateOnly(r.NgayCapNhat),category:str(r.HangMuc),action:str(r.HanhDong),before_count:Number(r.SoBanGhiTruoc)||null,after_count:Number(r.SoBanGhiSau)||null,actor:str(r.NguoiThucHien),notes:str(r.GhiChu),related_file:str(r.TepLienQuan),post_check:str(r.KiemTraSauCapNhat),remaining_items:str(r.TonTaiConLai),raw_data:r})),{onConflict:"row_key"}));
 const logRows=sheets.flatMap(sheet=>data[sheet].map((r,i)=>({job_id:job.id,sheet_name:sheet,business_code:str(r.MaBai??r.MaDe??r.MaBoDe??r.MaPP??r.MaCD??r.MaNguon??r.MaLog),row_number:i+2,outcome:"IMPORTED"})));
 for(let i=0;i<logRows.length;i+=200)await must(db.from("import_records").insert(logRows.slice(i,i+200)));
 await must(db.from("import_jobs").update({status:"IMPORTED",finished_at:new Date().toISOString()}).eq("id",job.id));
@@ -84,7 +85,7 @@ const count=async(table:string)=>{const {count,error}=await db.from(table).selec
 const actual={sources:await count("sources"),documents:await count("documents"),exams:await count("exams"),topics:await count("topics"),methods:await count("methods"),question_sets:await count("question_sets"),questions:await count("questions"),solutions:await count("solutions"),workbook_logs:await count("workbook_logs"),dictionary_values:await count("dictionary_values")};
 console.log(JSON.stringify({status:"IMPORTED",workbookCounts:counts,expectedSolutions:solutionRows.length,expectedQuestions:data.BaiToan.length,actualCounts:actual,importJobId:job.id},null,2));
 } catch (error) {
-  const message = error instanceof Error ? error.message : String(error);
+  const message = error instanceof Error ? error.message : JSON.stringify(error) ?? String(error);
   try {
     await db.from("import_jobs").update({
       status: "FAILED",
