@@ -65,7 +65,7 @@ export default async function ExamsPage({ searchParams }: { searchParams: Promis
         </div>
         {exam.organizer && <p className="exam-organizer">Đơn vị tổ chức: {exam.organizer}</p>}
         {exam.verification_status && <p className="exam-verification">Tình trạng kiểm chứng: {exam.verification_status}</p>}
-        {exam.document?.[0]?.file_url && <Link className="exam-document-link" href={`/exams/${exam.id}`}><span aria-hidden="true">▤</span> Xem nội dung đề thi <span aria-hidden="true">→</span></Link>}
+        {exam.document?.[0]?.file_url && <Link className="exam-document-link" href={`/exams/${exam.id}`}><span aria-hidden="true">▤</span> Xem đề gốc PDF <span aria-hidden="true">→</span></Link>}
       </article>)}</div> : <div className="empty-state"><strong>Không tìm thấy đề thi phù hợp</strong>Thử bỏ bớt điều kiện lọc hoặc thay đổi từ khóa.</div>}
     <p className="back-link"><Link href="/">← Trở về trang chủ</Link></p>
   </main>;
