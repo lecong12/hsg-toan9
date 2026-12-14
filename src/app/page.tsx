@@ -35,7 +35,7 @@ export default async function Home() {
       <div className="feature-grid">
         <Link className="feature-card" href="/search"><span className="feature-icon" aria-hidden="true">⌕</span><h3>Tra cứu bài toán</h3><p>Tìm kiếm theo mã bài hoặc nội dung đề toán trong ngân hàng dữ liệu.</p><span className="feature-arrow">Mở tra cứu →</span></Link>
         <Link className="feature-card" href="/exams"><span className="feature-icon" aria-hidden="true">▤</span><h3>Đề thi tuyển chọn</h3><p>Tra cứu đề thi theo địa phương, năm học, cấp thi và đơn vị tổ chức.</p><span className="feature-arrow">Xem 64 đề thi →</span></Link>
-        <article className="feature-card"><span className="feature-icon" aria-hidden="true">◇</span><h3>Chuyên đề và phương pháp</h3><p>Kết nối bài toán với chủ đề kiến thức và phương pháp giải tương ứng.</p><span className="feature-arrow">Đang hoàn thiện</span></article>
+        <Link className="feature-card" href="/topics"><span className="feature-icon" aria-hidden="true">◇</span><h3>Chuyên đề và phương pháp</h3><p>Xem hệ thống chuyên đề, phạm vi kiến thức, nền tảng và các dạng toán.</p><span className="feature-arrow">Khám phá 10 chuyên đề →</span></Link>
       </div>
     </section>
 
