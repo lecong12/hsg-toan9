@@ -123,3 +123,17 @@ main{width:min(1180px,calc(100% - 48px));margin:0 auto;padding:48px 0 76px}
 .document-fallback{padding:12px 17px;margin:0;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
 .document-fallback a{color:var(--green);font-weight:700;text-decoration:underline}
 @media(max-width:640px){.document-frame{height:72vh;min-height:480px}}
+
+.topic-groups{display:grid;gap:28px}
+.topic-group-heading{display:flex;justify-content:space-between;align-items:center;margin:0 0 13px;padding-bottom:9px;border-bottom:1px solid var(--line);color:var(--navy);font-weight:800}
+.topic-group-heading span:last-child{font-size:11px;color:var(--muted);font-weight:600}
+.topic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.topic-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px}
+.topic-card-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.topic-status{font-size:10px;color:#65758b;background:#f2f5f7;padding:4px 8px;border-radius:999px}
+.topic-card h2{font-size:17px;color:var(--navy);margin:14px 0 10px}
+.topic-card p{font-size:12px;line-height:1.75;color:#52647a;margin:8px 0}
+.topic-card p strong{color:#263d52}
+.topic-actions{margin-top:13px;padding-top:10px;border-top:1px solid #edf1f4}
+.topic-no-pdf{font-size:11px;color:#8a6a32}
+@media(max-width:760px){.topic-grid{grid-template-columns:1fr}}
