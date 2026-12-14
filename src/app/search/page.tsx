@@ -4,14 +4,17 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const { q = "" } = await searchParams;
   const supabase = await createSupabaseServerClient();
   let results: { id:string; business_code:string; normalized_statement:string|null; topic:string|null; difficulty:string|null; publication_status:string }[] = [];
+  let searchError = false;
   if (q.trim()) {
     const { data, error } = await supabase.from("questions")
       .select("id,business_code,normalized_statement,topic,difficulty,publication_status")
-      .or([
-        "business_code", "normalized_statement", "topic", "difficulty", "publication_status"
-      ].map((field) => `${field}.ilike.%${q.trim().replace(/[%,()]/g, " ")}%`).join(","))
-      .order("business_code", { ascending: true }).limit(100);
-    if (!error) results = data ?? [];
+      .order("business_code", { ascending: true }).limit(1000);
+    searchError = !!error;
+    const term = q.trim().toLocaleLowerCase("vi");
+    if (!error) results = (data ?? []).filter((item) =>
+      [item.business_code, item.normalized_statement, item.topic, item.difficulty, item.publication_status]
+        .some((value) => String(value ?? "").toLocaleLowerCase("vi").includes(term))
+    ).slice(0, 100);
   }
   return <main>
     <div className="page-intro">
@@ -25,7 +28,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         <button className="search-submit" type="submit">⌕ &nbsp; Tìm kiếm</button>
       </form>
     </section>
-    {q.trim() ? <>
+    {searchError ? <div className="empty-state"><strong>Không thể thực hiện tìm kiếm</strong>Kiểm tra kết nối và quyền đọc dữ liệu Supabase.</div> : q.trim() ? <>
       <p className="result-summary">Tìm thấy <strong>{results.length}</strong> kết quả phù hợp với “{q}”{results.length === 100 ? " (hiển thị tối đa 100 kết quả)" : ""}.</p>
       <div className="results-list">
         {results.map(x=><article className="result-card" key={x.id}>
