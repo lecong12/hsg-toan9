@@ -1,0 +1,9 @@
+alter table public.sources add column raw_data jsonb not null default '{}'::jsonb;
+alter table public.exams add column raw_data jsonb not null default '{}'::jsonb;
+alter table public.topics add column raw_data jsonb not null default '{}'::jsonb;
+alter table public.methods add column raw_data jsonb not null default '{}'::jsonb;
+alter table public.question_sets add column raw_data jsonb not null default '{}'::jsonb;
+alter table public.questions add column raw_data jsonb not null default '{}'::jsonb;
+alter table public.documents add column raw_data jsonb not null default '{}'::jsonb;
+alter table public.workbook_logs add column raw_data jsonb not null default '{}'::jsonb;
+alter table public.dictionary_values add column raw_data jsonb not null default '{}'::jsonb;
