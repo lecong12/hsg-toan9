@@ -1,6 +1,33 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import "./globals.css";
-export const metadata: Metadata = { title: "HSG Toán 9", description: "Ngân hàng đề thi, bài toán và phương pháp HSG Toán 9" };
+
+export const metadata: Metadata = {
+  title: "HSG Toán 9 | Ngân hàng tri thức",
+  description: "Ngân hàng đề thi, bài toán, lời giải và phương pháp bồi dưỡng học sinh giỏi Toán lớp 9."
+};
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="vi"><body>{children}</body></html>;
+  return <html lang="vi"><body>
+    <header className="site-header">
+      <div className="nav-wrap">
+        <Link className="brand" href="/">
+          <span className="brand-mark">H9</span>
+          <span>HSG TOÁN 9<small>NGÂN HÀNG TRI THỨC</small></span>
+        </Link>
+        <nav className="nav-links" aria-label="Điều hướng chính">
+          <Link href="/">Trang chủ</Link>
+          <Link href="/search">Tra cứu</Link>
+          <Link className="nav-cta" href="/search">Khám phá ngân hàng <span aria-hidden="true">↗</span></Link>
+        </nav>
+      </div>
+    </header>
+    {children}
+    <footer className="site-footer">
+      <div className="footer-inner">
+        <span><strong>HSG Toán 9</strong> · Ngân hàng tri thức Toán học</span>
+        <span>Dữ liệu có nguồn gốc · Kiểm chứng rõ ràng · Hỗ trợ học tập</span>
+      </div>
+    </footer>
+  </body></html>;
 }
