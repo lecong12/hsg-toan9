@@ -30,13 +30,13 @@ export default async function ExamDetailPage({ params }: { params: Promise<{ id:
     </div>
     <div className="document-toolbar">
       <Link className="back-link" href="/exams">← Quay lại danh sách đề thi</Link>
-      {url && <a className="exam-document-link" href={url} target="_blank" rel="noopener noreferrer">Mở nguồn gốc ↗</a>}
+      {url && <a className="exam-document-link" href={url} target="_blank" rel="noopener noreferrer">{isPdf ? "Mở PDF gốc ở tab mới ↗" : "Mở trang nguồn ↗"}</a>}
     </div>
-    {url ? <section className="document-viewer">
+    {url && isPdf ? <section className="document-viewer">
       <div className="document-viewer-heading">{isPdf ? "Bản PDF đề thi" : "Trang nội dung đề thi từ nguồn"}</div>
       <iframe title={exam.title} src={isPdf ? url : url} className="document-frame" loading="lazy" referrerPolicy="no-referrer"/>
       <p className="document-fallback">Nếu tài liệu không hiển thị trong khung (do website nguồn chặn nhúng), hãy chọn <a href={url} target="_blank" rel="noopener noreferrer">Mở nguồn gốc</a> để xem trực tiếp.</p>
-    </section> : <div className="empty-state"><strong>Chưa có đường dẫn tài liệu</strong>Đề thi này hiện chưa có tệp hoặc trang nguồn được lưu.</div>}
+    </section> : url ? <div className="empty-state"><strong>Nguồn hiện là trang giới thiệu, chưa phải tệp PDF trực tiếp</strong>Chọn “Mở trang nguồn” để truy cập tài liệu gốc tại website lưu trữ.</div> : <div className="empty-state"><strong>Chưa có đường dẫn tài liệu</strong>Đề thi này hiện chưa có tệp hoặc trang nguồn được lưu.</div>}
     {document?.verification_status && <p className="exam-verification">Tình trạng tài liệu: {document.verification_status}</p>}
   </main>;
 }
