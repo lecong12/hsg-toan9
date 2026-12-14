@@ -54,7 +54,7 @@ export default async function TopicsPage() {
                 {topic.problem_types && <p><strong>Các dạng toán:</strong> {topic.problem_types}</p>}
                 {topic.learning_content && <p><strong>Nội dung học tập:</strong> {topic.learning_content}</p>}
                 <div className="topic-actions">
-                  {pdfUrl ? <a className="exam-document-link" href={pdfUrl} target="_blank" rel="noopener noreferrer">▤ Xem chuyên đề PDF ↗</a> : <span className="topic-no-pdf">Chưa có đường dẫn PDF được lưu</span>}
+                  {pdfUrl ? <><a className="exam-document-link" href={pdfUrl} target="_blank" rel="noopener noreferrer">▤ Mở PDF ở tab mới ↗</a><iframe className="topic-pdf-frame" src={pdfUrl} title={topic.name} loading="lazy"/></> : <span className="topic-no-pdf">Chưa có đường dẫn PDF được lưu trong dữ liệu chuyên đề.</span>}
                 </div>
               </article>;
             })}
