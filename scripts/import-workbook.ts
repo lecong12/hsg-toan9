@@ -31,9 +31,9 @@ if(!commit){console.log("Dry-run hợp lệ; chưa ghi dữ liệu.");process.ex
 const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
 if(!url||!key)throw new Error("Thiếu NEXT_PUBLIC_SUPABASE_URL hoặc SUPABASE_SERVICE_ROLE_KEY.");
 const db=createClient(url,key,{auth:{persistSession:false}});
-const must=async<T>(p:Promise<{data:T|null,error:any}>)=>{const {data,error}=await p;if(error)throw error;return data;};
+const must=async<T>(p:PromiseLike<{data:T|null,error:any}>)=>{const {data,error}=await p;if(error)throw error;return data;};
 const upsert=async(table:string,records:Row[],conflict="business_code")=>{for(let i=0;i<records.length;i+=100)await must(db.from(table).upsert(records.slice(i,i+100),{onConflict:conflict}));};
-const sourceRows=data.Nguon.map(r=>({business_code:str(r.MaNguon),name:str(r.TenNguon)??String(r.MaNguon),source_type:str(r.LoaiNguon),organization:str(r.DonVi),url:str(r.URLGoc),scope:str(r.PhamVi),reliability:str(r.DoTinCay),checked_at:str(r.NgayKiemTra),notes:str(r.GhiChu),access_status:str(r.TrangThaiTruyCap)}));
+const job=await must(db.from("import_jobs").insert({filename:file,status:"VALIDATING",row_counts:counts}).select("id").single());\nconst sourceRows=data.Nguon.map(r=>({business_code:str(r.MaNguon),name:str(r.TenNguon)??String(r.MaNguon),source_type:str(r.LoaiNguon),organization:str(r.DonVi),url:str(r.URLGoc),scope:str(r.PhamVi),reliability:str(r.DoTinCay),checked_at:str(r.NgayKiemTra),notes:str(r.GhiChu),access_status:str(r.TrangThaiTruyCap)}));
 await upsert("sources",sourceRows);
 const sourceIds=new Map((await must(db.from("sources").select("id,business_code"))??[]).map((r:any)=>[r.business_code,r.id]));
 const docs=data.DeThi.filter(r=>str(r.TenTepGoc)||str(r.NguonURL)).map(r=>({business_code:`DOC-${r.MaDe}`,source_id:sourceIds.get(str(r.MaNguon)??"")??null,title:str(r.TenKyThi)??String(r.MaDe),original_filename:str(r.TenTepGoc),file_url:str(r.NguonURL),page_count:Number(r.SoTrang)||null,collected_at:str(r.NgayThuThap),verification_status:str(r.TrangThaiKiemTra),notes:str(r.GhiChu)}));
@@ -62,7 +62,7 @@ await linkRows("question_topics",data.BaiToan.filter(r=>topicIds.has(str(r.MaCD)
 await linkRows("question_methods",data.BaiToan.filter(r=>methodIds.has(str(r.MaPP)??"")).map(r=>({question_id:questionIds.get(str(r.MaBai)??""),method_id:methodIds.get(str(r.MaPP)??"")})).filter(r=>r.question_id),"question_id,method_id");
 const setLinks=data.BoDe.flatMap(r=>split(r.BaiToanUngDung).map(code=>({question_set_id:setIds.get(str(r.MaBoDe)??""),question_id:questionIds.get(code)}))).filter(r=>r.question_set_id&&r.question_id);
 for(let i=0;i<setLinks.length;i+=100)await must(db.from("question_set_questions").upsert(setLinks.slice(i,i+100),{onConflict:"question_set_id,question_id"}));
-const methodTopicLinks=data.PhuongPhap.flatMap(r=>split(r.MaChuyenDeLienQuan).map(code=>({method_id:methodIds.get(str(r.MaPP)??""),topic_id:topicIds.get(code)}))).filter(r=>r.method_id&&r.topic_id);
+const methodTopicLinks=[...data.PhuongPhap.flatMap(r=>split(r.MaChuyenDeLienQuan).map(code=>({method_id:methodIds.get(str(r.MaPP)??""),topic_id:topicIds.get(code)}))),...data.ChuyenDe.flatMap(r=>split(r.PhuongPhapTrongTam).map(code=>({method_id:methodIds.get(code),topic_id:topicIds.get(str(r.MaCD)??"")})))].filter(r=>r.method_id&&r.topic_id);
 for(let i=0;i<methodTopicLinks.length;i+=100)await must(db.from("method_topics").upsert(methodTopicLinks.slice(i,i+100),{onConflict:"method_id,topic_id"}));
 await must(db.from("dictionary_values").upsert(data.DanhMuc.map(r=>({category_type:str(r.LoaiDanhMuc),value:str(r.GiaTri),description:str(r.MoTa)})),{onConflict:"category_type,value"}));
 await must(db.from("workbook_logs").upsert(data.NhatKy.map(r=>({business_code:str(r.MaLog),changed_on:str(r.NgayCapNhat),category:str(r.HangMuc),action:str(r.HanhDong),before_count:Number(r.SoBanGhiTruoc)||null,after_count:Number(r.SoBanGhiSau)||null,actor:str(r.NguoiThucHien),notes:str(r.GhiChu),related_file:str(r.TepLienQuan),post_check:str(r.KiemTraSauCapNhat),remaining_items:str(r.TonTaiConLai)})),{onConflict:"business_code"}));
