@@ -25,7 +25,13 @@ export default async function ExamsPage({ searchParams }: { searchParams: Promis
   let query = supabase.from("exams")
     .select("id,business_code,title,school_year,province,exam_level,organizer,exam_type,duration,verification_status,publication_status,document:documents(file_url,original_filename)")
     .order("school_year", { ascending: false }).order("province", { ascending: true }).limit(100);
-  if (q) query = query.or(`business_code.ilike.%${q}%,title.ilike.%${q}%,organizer.ilike.%${q}%`);
+  if (q) {
+    const term = q.replace(/[%,()]/g, " ").replace(/\\s+/g, " ").trim();
+    if (term) query = query.or([
+      "business_code", "title", "organizer", "province", "school_year",
+      "exam_level", "exam_type", "duration", "verification_status", "publication_status"
+    ].map((field) => `${field}.ilike.%${term}%`).join(","));
+  }
   if (province) query = query.ilike("province", `%${province}%`);
   if (year) query = query.ilike("school_year", `%${year}%`);
   const { data, error } = await query;
@@ -40,7 +46,7 @@ export default async function ExamsPage({ searchParams }: { searchParams: Promis
     </div>
     <section className="search-panel">
       <form className="exam-filter">
-        <input className="search-input" name="q" defaultValue={q} placeholder="Tìm theo mã đề, tên đề hoặc đơn vị tổ chức..." aria-label="Tìm đề thi"/>
+        <input className="search-input" name="q" defaultValue={q} placeholder="Tìm theo mã đề, tên đề, tỉnh/thành, năm học, cấp thi, đơn vị..." aria-label="Tìm đề thi"/>
         <input className="search-input" name="province" defaultValue={province} list="exam-provinces" placeholder="Tỉnh/thành" aria-label="Lọc theo tỉnh thành"/>
         <datalist id="exam-provinces">{provinces.map(p=><option key={p} value={p}/>)}</datalist>
         <input className="search-input year-filter" name="year" defaultValue={year} placeholder="Năm học" aria-label="Lọc theo năm học"/>
