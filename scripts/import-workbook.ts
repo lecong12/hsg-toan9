@@ -19,7 +19,7 @@ const str=(v:unknown):string|null=>v===null||v===undefined||String(v).trim()==="
 const split=(v:unknown)=>String(v??"").split(/[;；,，]/).map(x=>x.trim()).filter(Boolean);
 const errors:string[]=[];
 const unique=(sheet:string,key:string)=>{const seen=new Set<string>();data[sheet].forEach((r,i)=>{const k=str(r[key]);if(!k)errors.push(`${sheet} dòng ${i+2}: thiếu ${key}`);else if(seen.has(k))errors.push(`${sheet} dòng ${i+2}: trùng ${key}=${k}`);else seen.add(k);});};
-for(const [s,k] of [["DeThi","MaDe"],["BaiToan","MaBai"],["BoDe","MaBoDe"],["PhuongPhap","MaPP"],["ChuyenDe","MaCD"],["Nguon","MaNguon"],["NhatKy","MaLog"]] as const) unique(s,k);
+for(const [s,k] of [["DeThi","MaDe"],["BaiToan","MaBai"],["BoDe","MaBoDe"],["PhuongPhap","MaPP"],["ChuyenDe","MaCD"],["Nguon","MaNguon"]] as const) unique(s,k);
 const codes=(s:string,k:string)=>new Set(data[s].map(r=>str(r[k])).filter(Boolean) as string[]);
 const exam=codes("DeThi","MaDe"),src=codes("Nguon","MaNguon"),method=codes("PhuongPhap","MaPP"),topic=codes("ChuyenDe","MaCD"),set=codes("BoDe","MaBoDe");
 data.BaiToan.forEach((r,i)=>{for(const [f,valid] of [["MaDeNguon",exam],["MaPP",method],["MaCD",topic],["MaBoDe",set]] as const){const v=str(r[f]);if(v&&!valid.has(v))errors.push(`BaiToan dòng ${i+2}: ${f} không tồn tại: ${v}`);}});
@@ -66,7 +66,7 @@ for(let i=0;i<setLinks.length;i+=100)await must(db.from("question_set_questions"
 const methodTopicLinks=[...data.PhuongPhap.flatMap(r=>split(r.MaChuyenDeLienQuan).map(code=>({method_id:methodIds.get(str(r.MaPP)??""),topic_id:topicIds.get(code)}))),...data.ChuyenDe.flatMap(r=>split(r.PhuongPhapTrongTam).map(code=>({method_id:methodIds.get(code),topic_id:topicIds.get(str(r.MaCD)??"")})))].filter(r=>r.method_id&&r.topic_id);
 for(let i=0;i<methodTopicLinks.length;i+=100)await must(db.from("method_topics").upsert(methodTopicLinks.slice(i,i+100),{onConflict:"method_id,topic_id"}));
 await must(db.from("dictionary_values").upsert(data.DanhMuc.map(r=>({category_type:str(r.LoaiDanhMuc),value:str(r.GiaTri),description:str(r.MoTa),raw_data:r})),{onConflict:"category_type,value"}));
-await must(db.from("workbook_logs").upsert(data.NhatKy.map(r=>({business_code:str(r.MaLog),changed_on:str(r.NgayCapNhat),category:str(r.HangMuc),action:str(r.HanhDong),before_count:Number(r.SoBanGhiTruoc)||null,after_count:Number(r.SoBanGhiSau)||null,actor:str(r.NguoiThucHien),notes:str(r.GhiChu),related_file:str(r.TepLienQuan),post_check:str(r.KiemTraSauCapNhat),remaining_items:str(r.TonTaiConLai),raw_data:r})),{onConflict:"business_code"}));
+await must(db.from("workbook_logs").upsert(data.NhatKy.map((r,i)=>({row_key:`${str(r.MaLog)??"LOG"}-${i+2}`,business_code:str(r.MaLog),changed_on:str(r.NgayCapNhat),category:str(r.HangMuc),action:str(r.HanhDong),before_count:Number(r.SoBanGhiTruoc)||null,after_count:Number(r.SoBanGhiSau)||null,actor:str(r.NguoiThucHien),notes:str(r.GhiChu),related_file:str(r.TepLienQuan),post_check:str(r.KiemTraSauCapNhat),remaining_items:str(r.TonTaiConLai),raw_data:r})),{onConflict:"row_key"}));
 const logRows=sheets.flatMap(sheet=>data[sheet].map((r,i)=>({job_id:(job as any).id,sheet_name:sheet,business_code:str(r.MaBai??r.MaDe??r.MaBoDe??r.MaPP??r.MaCD??r.MaNguon??r.MaLog),row_number:i+2,outcome:"IMPORTED"})));
 for(let i=0;i<logRows.length;i+=200)await must(db.from("import_records").insert(logRows.slice(i,i+200)));
 await must(db.from("import_jobs").update({status:"IMPORTED",finished_at:new Date().toISOString()}).eq("id",(job as any).id));
