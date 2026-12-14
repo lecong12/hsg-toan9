@@ -137,3 +137,6 @@ main{width:min(1180px,calc(100% - 48px));margin:0 auto;padding:48px 0 76px}
 .topic-actions{margin-top:13px;padding-top:10px;border-top:1px solid #edf1f4}
 .topic-no-pdf{font-size:11px;color:#8a6a32}
 @media(max-width:760px){.topic-grid{grid-template-columns:1fr}}
+
+.topic-pdf-frame{display:block;width:100%;height:560px;margin-top:12px;border:1px solid var(--line);border-radius:10px;background:#f5f7f8}
+@media(max-width:640px){.topic-pdf-frame{height:420px}}
