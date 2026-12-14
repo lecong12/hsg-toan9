@@ -13,6 +13,7 @@ type Exam = {
   duration: string | null;
   verification_status: string | null;
   publication_status: string;
+  document: { file_url: string | null; original_filename: string | null } | null;
 };
 
 export default async function ExamsPage({ searchParams }: { searchParams: Promise<{ q?: string; province?: string; year?: string }> }) {
@@ -22,7 +23,7 @@ export default async function ExamsPage({ searchParams }: { searchParams: Promis
   const year = params.year?.trim() ?? "";
   const supabase = await createSupabaseServerClient();
   let query = supabase.from("exams")
-    .select("id,business_code,title,school_year,province,exam_level,organizer,exam_type,duration,verification_status,publication_status")
+    .select("id,business_code,title,school_year,province,exam_level,organizer,exam_type,duration,verification_status,publication_status,document:documents(file_url,original_filename)")
     .order("school_year", { ascending: false }).order("province", { ascending: true }).limit(100);
   if (q) query = query.or(`business_code.ilike.%${q}%,title.ilike.%${q}%,organizer.ilike.%${q}%`);
   if (province) query = query.ilike("province", `%${province}%`);
@@ -60,6 +61,7 @@ export default async function ExamsPage({ searchParams }: { searchParams: Promis
         </div>
         {exam.organizer && <p className="exam-organizer">Đơn vị tổ chức: {exam.organizer}</p>}
         {exam.verification_status && <p className="exam-verification">Tình trạng kiểm chứng: {exam.verification_status}</p>}
+        {exam.document?.file_url && <a className="exam-document-link" href={exam.document.file_url} target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▤</span> {exam.document.file_url.toLowerCase().split("?")[0].endsWith(".pdf") ? "Xem đề thi PDF" : "Mở trang đề thi"} <span aria-hidden="true">↗</span></a>}
       </article>)}</div> : <div className="empty-state"><strong>Không tìm thấy đề thi phù hợp</strong>Thử bỏ bớt điều kiện lọc hoặc thay đổi từ khóa.</div>}
     <p className="back-link"><Link href="/">← Trở về trang chủ</Link></p>
   </main>;
