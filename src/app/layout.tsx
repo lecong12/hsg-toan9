@@ -17,7 +17,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </Link>
         <nav className="nav-links" aria-label="Điều hướng chính">
           <Link href="/">Trang chủ</Link>
-          <Link href="/search">Tra cứu</Link>
+          <Link href="/search">Tra cứu</Link>\n          <Link href="/topics">Chuyên đề</Link>
           <Link className="nav-cta" href="/search">Khám phá ngân hàng <span aria-hidden="true">↗</span></Link>
         </nav>
       </div>
