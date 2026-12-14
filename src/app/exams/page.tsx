@@ -26,6 +26,7 @@ export default async function ExamsPage({ searchParams }: { searchParams: Promis
     .select("id,business_code,title,school_year,province,exam_level,organizer,exam_type,duration,verification_status,publication_status,document:documents(file_url,original_filename)")
     .order("school_year", { ascending: false }).order("province", { ascending: true }).limit(1000);
   const allExams = (data ?? []) as Exam[];
+  const provinces = [...new Set(allExams.map((exam) => exam.province).filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b, "vi"));
   const matches = (value: string | null | undefined, term: string) =>
     String(value ?? "").toLocaleLowerCase("vi").includes(term.toLocaleLowerCase("vi"));
   const exams = allExams.filter((exam) =>
