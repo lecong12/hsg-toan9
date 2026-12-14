@@ -7,7 +7,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   if (q.trim()) {
     const { data, error } = await supabase.from("questions")
       .select("id,business_code,normalized_statement,topic,difficulty,publication_status")
-      .or(`business_code.ilike.%${q.trim()}%,normalized_statement.ilike.%${q.trim()}%`)
+      .or([
+        "business_code", "normalized_statement", "topic", "difficulty", "publication_status"
+      ].map((field) => `${field}.ilike.%${q.trim().replace(/[%,()]/g, " ")}%`).join(","))
       .order("business_code", { ascending: true }).limit(100);
     if (!error) results = data ?? [];
   }
@@ -15,11 +17,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     <div className="page-intro">
       <p className="eyebrow">Ngân hàng tri thức · Tra cứu</p>
       <h1>Tìm kiếm bài toán</h1>
-      <p>Khai thác ngân hàng bài toán theo mã bài hoặc từ khóa trong nội dung đề.</p>
+      <p>Tìm kiếm đồng thời theo mã bài, nội dung đề, chủ đề, độ khó và trạng thái.</p>
     </div>
     <section className="search-panel">
       <form className="search-form">
-        <input className="search-input" name="q" defaultValue={q} placeholder="Nhập mã bài hoặc nội dung bài toán..." aria-label="Từ khóa tìm kiếm"/>
+        <input className="search-input" name="q" defaultValue={q} placeholder="Tìm theo mã bài, nội dung, chủ đề hoặc độ khó..." aria-label="Từ khóa tìm kiếm"/>
         <button className="search-submit" type="submit">⌕ &nbsp; Tìm kiếm</button>
       </form>
     </section>
