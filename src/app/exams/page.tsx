@@ -22,22 +22,19 @@ export default async function ExamsPage({ searchParams }: { searchParams: Promis
   const province = params.province?.trim() ?? "";
   const year = params.year?.trim() ?? "";
   const supabase = await createSupabaseServerClient();
-  let query = supabase.from("exams")
+  const { data, error } = await supabase.from("exams")
     .select("id,business_code,title,school_year,province,exam_level,organizer,exam_type,duration,verification_status,publication_status,document:documents(file_url,original_filename)")
-    .order("school_year", { ascending: false }).order("province", { ascending: true }).limit(100);
-  if (q) {
-    const term = q.replace(/[%,()]/g, " ").replace(/\\s+/g, " ").trim();
-    if (term) query = query.or([
-      "business_code", "title", "organizer", "province", "school_year",
-      "exam_level", "exam_type", "duration", "verification_status", "publication_status"
-    ].map((field) => `${field}.ilike.%${term}%`).join(","));
-  }
-  if (province) query = query.ilike("province", `%${province}%`);
-  if (year) query = query.ilike("school_year", `%${year}%`);
-  const { data, error } = await query;
-  const exams = (data ?? []) as Exam[];
-  const { data: provincesData } = await supabase.from("exams").select("province").not("province","is",null).limit(100);
-  const provinces = [...new Set((provincesData ?? []).map(x=>x.province).filter((x): x is string => !!x))].sort();
+    .order("school_year", { ascending: false }).order("province", { ascending: true }).limit(1000);
+  const allExams = (data ?? []) as Exam[];
+  const matches = (value: string | null | undefined, term: string) =>
+    String(value ?? "").toLocaleLowerCase("vi").includes(term.toLocaleLowerCase("vi"));
+  const exams = allExams.filter((exam) =>
+    (!q || [exam.business_code, exam.title, exam.organizer, exam.province, exam.school_year,
+      exam.exam_level, exam.exam_type, exam.duration, exam.verification_status, exam.publication_status]
+      .some((value) => matches(value, q))) &&
+    (!province || matches(exam.province, province)) &&
+    (!year || matches(exam.school_year, year))
+  ).slice(0, 100);
   return <main>
     <div className="page-intro">
       <p className="eyebrow">Ngân hàng tri thức · Tuyển tập đề thi</p>
