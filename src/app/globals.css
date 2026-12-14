@@ -111,3 +111,7 @@ main{width:min(1180px,calc(100% - 48px));margin:0 auto;padding:48px 0 76px}
   .hero:before{right:-190px}
   .hero:after{right:-45px}
 }
+
+.exam-document-link{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:9px 13px;border:1px solid #cfe5dd;border-radius:9px;background:#f0f8f5;color:var(--green);font-size:12px;font-weight:700;transition:background .18s,border-color .18s}
+.exam-document-link:hover{background:#e3f3ed;border-color:#9bcdbb;color:#066b58}
+.exam-document-link span:last-child{font-size:14px}
