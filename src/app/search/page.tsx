@@ -27,7 +27,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       <p className="result-summary">Tìm thấy <strong>{results.length}</strong> kết quả phù hợp với “{q}”{results.length === 100 ? " (hiển thị tối đa 100 kết quả)" : ""}.</p>
       <div className="results-list">
         {results.map(x=><article className="result-card" key={x.id}>
-          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
+          <div className="result-topline">
             <span className="result-code">{x.business_code}</span>
             <span className={x.publication_status === "PUBLISHED" ? "status-published" : "status-draft"}>{x.publication_status === "PUBLISHED" ? "Đã công bố" : "Chưa kiểm chứng · Bản nhập"}</span>
           </div>
