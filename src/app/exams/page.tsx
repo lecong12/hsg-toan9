@@ -22,7 +22,7 @@ export default async function ExamsPage({searchParams}:{searchParams:Promise<{
   const requestedPage=Math.max(1,Number.parseInt(p.page??"1",10)||1),pageSize=24;
   const supabase=await createSupabaseServerClient();
   const {data,error}=await supabase.from("exams")
-    .select("id,business_code,title,school_year,province,exam_level,organizer,exam_type,duration,verification_status,publication_status,document:documents(file_url,original_filename)")
+    .select("id,business_code,title,school_year,province,exam_level,organizer,exam_type,duration,verification_status,publication_status,document:documents(file_url,original_filename),source:sources(url)")
     .order("school_year",{ascending:false}).order("province",{ascending:true}).range(0,1999);
   const all=(data??[]) as Exam[];
   // Danh mục bộ lọc được lấy độc lập để luôn đầy đủ, không bị ảnh hưởng bởi từ khóa.
