@@ -831,3 +831,26 @@ input,select,textarea,button{
 .handbook-linked-top span{font-size:11px;color:var(--muted)}
 .handbook-linked article p{font-size:13px;line-height:1.7;color:var(--ink)}
 .handbook-linked article>a{font-size:12px;font-weight:700;color:var(--green);text-decoration:none}
+
+/* Interactive topic detail pages */
+.topic-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.topic-detail-intro{padding-bottom:20px}
+.topic-detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}
+.topic-detail-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);gap:20px;align-items:start}
+.topic-detail-main,.topic-detail-aside{display:grid;gap:15px;min-width:0}
+.topic-detail-panel{padding:20px;border:1px solid var(--line);border-radius:15px;background:var(--card,var(--surface));color:var(--ink)}
+.topic-detail-panel h2{font-family:Literata,Georgia,serif;font-size:20px;margin:4px 0 12px}
+.topic-detail-panel p,.topic-detail-panel li{font-size:14px;line-height:1.8;color:var(--muted)}
+.topic-detail-panel ol{padding-left:21px;margin:8px 0}
+.topic-detail-panel li+li{margin-top:7px}
+.topic-learning-note{padding:12px;background:var(--soft);border-radius:9px}
+.topic-study-box{background:var(--soft)}
+.topic-study-box .primary-button,.topic-detail-actions .primary-button{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:9px;background:var(--green);color:#062b27;font-size:13px;font-weight:750;text-decoration:none}
+.topic-verified-list{display:grid;gap:12px}
+.topic-verified-list article{padding:13px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.topic-verified-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px}
+.topic-verified-meta strong{color:var(--green)}
+.topic-verified-list article p{color:var(--ink);font-size:13px}
+.topic-verified-list article>a{display:inline-block;color:var(--green);font-size:12px;font-weight:700;text-decoration:none}
+.topic-verified-list small{display:block;margin-top:7px;color:var(--muted);font-size:11px}
+@media(max-width:850px){.topic-detail-layout{grid-template-columns:1fr}.topic-detail-panel{padding:16px}}
