@@ -35,22 +35,20 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const questionsPromise=supabase.from("questions")
     .select("id,business_code,original_statement,normalized_statement,topic,problem_type,difficulty,publication_status,source_exam_id,school_year,province,question_number,workbook_method,workbook_set,verification_status,digitization_status,source_description,notes,solutions(content,origin,verification_status,source_description,is_preferred)")
     .order("business_code",{ascending:true}).range(0,1999);
-  const [questionsResult,provinceRows,yearRows,topicRows,typeRows,difficultyRows,verificationRows,digitizationRows]=await Promise.all([
+  const [questionsResult,filterRows]=await Promise.all([
     questionsPromise,
-    supabase.from("questions").select("province").not("province","is",null).order("province").range(0,1999),
-    supabase.from("questions").select("school_year").not("school_year","is",null).order("school_year").range(0,1999),
-    supabase.from("questions").select("topic").not("topic","is",null).order("topic").range(0,1999),
-    supabase.from("questions").select("problem_type").not("problem_type","is",null).order("problem_type").range(0,1999),
-    supabase.from("questions").select("difficulty").not("difficulty","is",null).order("difficulty").range(0,1999),
-    supabase.from("questions").select("verification_status").not("verification_status","is",null).order("verification_status").range(0,1999),
-    supabase.from("questions").select("digitization_status").not("digitization_status","is",null).order("digitization_status").range(0,1999)
+    supabase.from("questions")
+      .select("province,school_year,topic,problem_type,difficulty,verification_status,digitization_status")
+      .range(0,1999)
   ]);
   const {data,error}=questionsResult;
   const all=(data??[]) as Question[];
-  const provinces=unique((provinceRows.data??[]).map(x=>x.province)), years=unique((yearRows.data??[]).map(x=>x.school_year));
-  const topics=unique((topicRows.data??[]).map(x=>x.topic)), types=unique((typeRows.data??[]).map(x=>x.problem_type));
-  const difficulties=unique((difficultyRows.data??[]).map(x=>x.difficulty)), verifications=unique((verificationRows.data??[]).map(x=>x.verification_status));
-  const digitizations=unique((digitizationRows.data??[]).map(x=>x.digitization_status));
+  // Một truy vấn danh mục thay cho bảy truy vấn riêng biệt.
+  const filterData=filterRows.data??[];
+  const provinces=unique(filterData.map(x=>x.province)), years=unique(filterData.map(x=>x.school_year));
+  const topics=unique(filterData.map(x=>x.topic)), types=unique(filterData.map(x=>x.problem_type));
+  const difficulties=unique(filterData.map(x=>x.difficulty)), verifications=unique(filterData.map(x=>x.verification_status));
+  const digitizations=unique(filterData.map(x=>x.digitization_status));
   const terms=norm(q).split(/\s+/).filter(Boolean);
   const filtered=all.filter(x=>{
     const haystack=norm([x.business_code,x.original_statement,x.normalized_statement,x.topic,x.problem_type,
