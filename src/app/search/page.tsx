@@ -28,6 +28,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const p = await searchParams;
   const q=p.q?.trim()??"", province=p.province??"", year=p.year??"", topic=p.topic??"";
   const type=p.type??"";
+  const hasActiveFilters=Boolean(q||province||year||topic||type);
   const requestedPage=Math.max(1,Number.parseInt(p.page??"1",10)||1), pageSize=30;
   const supabase=await createSupabaseServerClient();
   // Khởi chạy đồng thời dữ liệu chính và các danh mục lọc để tránh waterfall truy vấn.
@@ -81,7 +82,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         {select("year","Năm học",years,year)}
         {select("topic","Chủ đề",topics,topic)}
         {select("type","Dạng toán",types,type)}
-        <div className="filter-actions"><button className="search-submit" type="submit">⌕ Tìm kiếm</button><a className="filter-reset" href="/search">Xóa bộ lọc</a></div>
+        <div className="filter-actions">{!hasActiveFilters?<button className="search-submit" type="submit">⌕ Tìm kiếm</button>:<a className="filter-reset" href="/search">↺ Xóa bộ lọc</a>}</div>
       </form>
     </section>
     {error?<div className="empty-state"><strong>Không thể tải dữ liệu tìm kiếm</strong>Kiểm tra kết nối hoặc quyền đọc bảng questions trên Supabase.</div>:<>
