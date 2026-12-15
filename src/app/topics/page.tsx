@@ -17,11 +17,13 @@ function getPdfUrl(raw: Record<string, unknown> | null): string | null {
   return null;
 }
 export default async function TopicsPage() {
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.from("topics")
-    .select("id,business_code,name,domain,scope,foundation,problem_types,learning_content,status,version,publication_status,raw_data")
-    .order("domain", { ascending: true }).order("business_code", { ascending: true });
-  const topics = (data ?? []) as Topic[];
+  let topics: Topic[] = [];
+  let error: Error | null = null;
+  try {
+    topics = (await getTopicRows()) as Topic[];
+  } catch (caught) {
+    error = caught instanceof Error ? caught : new Error("Không thể tải dữ liệu chuyên đề.");
+  }
   const groupedTopics = new Map<string, Topic[]>();
   for (const topic of topics) {
     const group = topic.domain || "Khác";

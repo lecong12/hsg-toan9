@@ -2,12 +2,7 @@ import Link from "next/link";
 import { getHomeStats } from "@/lib/public-data-cache";
 
 export default async function Home() {
-  const supabase = await createSupabaseServerClient();
-  const [{ count: questions }, { count: exams }, { count: topics }] = await Promise.all([
-    supabase.from("questions").select("*", { count: "exact", head: true }),
-    supabase.from("exams").select("*", { count: "exact", head: true }),
-    supabase.from("topics").select("*", { count: "exact", head: true })
-  ]);
+  const { questions, exams, topics } = await getHomeStats();
 
   return <main>
     <section className="hero hero-compact">
