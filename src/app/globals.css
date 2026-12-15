@@ -991,3 +991,23 @@ input,select,textarea,button{
     font-size:12px;
   }
 }
+
+/* Final override: keep the mobile drawer narrow so most of the page stays visible. */
+@media(max-width:760px){
+  #mobile-site-menu.mobile-menu-panel{
+    box-sizing:border-box!important;
+    width:180px!important;
+    min-width:0!important;
+    max-width:180px!important;
+    left:10px!important;
+    right:auto!important;
+    padding:5px!important;
+  }
+  #mobile-site-menu.mobile-menu-panel a{
+    min-height:34px!important;
+    padding:0 8px!important;
+    font-size:12px!important;
+    line-height:1.25;
+    white-space:normal;
+  }
+}
