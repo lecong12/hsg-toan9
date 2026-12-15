@@ -31,12 +31,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const type=p.type??"", difficulty=p.difficulty??"", verification=p.verification??"", digitization=p.digitization??"";
   const requestedPage=Math.max(1,Number.parseInt(p.page??"1",10)||1), pageSize=30;
   const supabase=await createSupabaseServerClient();
-  const {data,error}=await supabase.from("questions")
+  // Khởi chạy đồng thời dữ liệu chính và các danh mục lọc để tránh waterfall truy vấn.
+  const questionsPromise=supabase.from("questions")
     .select("id,business_code,original_statement,normalized_statement,topic,problem_type,difficulty,publication_status,source_exam_id,school_year,province,question_number,workbook_method,workbook_set,verification_status,digitization_status,source_description,notes,solutions(content,origin,verification_status,source_description,is_preferred)")
     .order("business_code",{ascending:true}).range(0,1999);
-  const all=(data??[]) as Question[];
-  // Nạp danh mục lọc bằng truy vấn riêng; không phụ thuộc tập kết quả/từ khóa đang tìm.
-  const [provinceRows,yearRows,topicRows,typeRows,difficultyRows,verificationRows,digitizationRows]=await Promise.all([
+  const [questionsResult,provinceRows,yearRows,topicRows,typeRows,difficultyRows,verificationRows,digitizationRows]=await Promise.all([
+    questionsPromise,
     supabase.from("questions").select("province").not("province","is",null).order("province").range(0,1999),
     supabase.from("questions").select("school_year").not("school_year","is",null).order("school_year").range(0,1999),
     supabase.from("questions").select("topic").not("topic","is",null).order("topic").range(0,1999),
@@ -45,6 +45,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     supabase.from("questions").select("verification_status").not("verification_status","is",null).order("verification_status").range(0,1999),
     supabase.from("questions").select("digitization_status").not("digitization_status","is",null).order("digitization_status").range(0,1999)
   ]);
+  const {data,error}=questionsResult;
+  const all=(data??[]) as Question[];
   const provinces=unique((provinceRows.data??[]).map(x=>x.province)), years=unique((yearRows.data??[]).map(x=>x.school_year));
   const topics=unique((topicRows.data??[]).map(x=>x.topic)), types=unique((typeRows.data??[]).map(x=>x.problem_type));
   const difficulties=unique((difficultyRows.data??[]).map(x=>x.difficulty)), verifications=unique((verificationRows.data??[]).map(x=>x.verification_status));
