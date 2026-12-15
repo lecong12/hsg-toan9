@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import MathText from "@/components/math-text";
+import ClearSearchFilters from "@/components/clear-search-filters";
 
 type Question = {
   id: string; business_code: string; original_statement: string | null;
@@ -82,7 +83,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         {select("year","Năm học",years,year)}
         {select("topic","Chủ đề",topics,topic)}
         {select("type","Dạng toán",types,type)}
-        <div className="filter-actions">{!hasActiveFilters?<button className="search-submit" type="submit">⌕ Tìm kiếm</button>:<a className="filter-reset" href="/search">↺ Xóa bộ lọc</a>}</div>
+        <div className="filter-actions">{!hasActiveFilters?<button className="search-submit" type="submit">⌕ Tìm kiếm</button>:<ClearSearchFilters />}</div>
       </form>
     </section>
     {error?<div className="empty-state"><strong>Không thể tải dữ liệu tìm kiếm</strong>Kiểm tra kết nối hoặc quyền đọc bảng questions trên Supabase.</div>:<>
