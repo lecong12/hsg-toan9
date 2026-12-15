@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import MathText from "@/components/math-text";
 
 type ExamDocument = {
   id: string;
@@ -25,7 +26,7 @@ export default async function ExamDetailPage({ params }: { params: Promise<{ id:
   return <main>
     <div className="page-intro">
       <p className="eyebrow">Ngân hàng tri thức · Nội dung đề thi</p>
-      <h1>{exam.title}</h1>
+      <h1><MathText content={exam.title} /></h1>
       <p>{exam.business_code} {exam.province ? ` · ${exam.province}` : ""} {exam.school_year ? ` · Năm học ${exam.school_year}` : ""}</p>
     </div>
     <div className="document-toolbar">
