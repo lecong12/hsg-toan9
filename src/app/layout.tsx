@@ -37,7 +37,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <Link href="/principles">Nguyên lý</Link>
           <Link href="/handbook">Sổ tay</Link>
           <Link href="/practice">Luyện tập</Link>
-          <Link href="/solutions">Lời giải mẫu</Link>
+          <Link href="/solutions">Lời giải</Link>
           <AccountNavAction loggedIn={Boolean(user)} />
           <ThemeToggle />
         </nav>
