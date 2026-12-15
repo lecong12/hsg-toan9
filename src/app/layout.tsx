@@ -39,6 +39,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <Link href="/exams">Đề thi</Link>
           <Link href="/topics">Chuyên đề</Link>
           <Link href="/methods">Phương pháp</Link>
+          <Link href="/solutions">Lời giải mẫu</Link>
           <Link href="/practice">Luyện tập</Link>
           <Link className="nav-account" href="/auth" title={user?.email ?? "Tài khoản"}>{accountName}</Link>
           <ThemeToggle />
