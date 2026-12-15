@@ -17,11 +17,9 @@ const norm = (value: unknown) => String(value ?? "").toLocaleLowerCase("vi")
 const unique = (values: (string | null)[]) => [...new Set(values.filter((v): v is string => !!v?.trim()))]
   .sort((a,b)=>a.localeCompare(b,"vi"));
 
-// Chỉ định dạng hiển thị: tách các ý a), b), c)... khi chúng là nhãn ý
-// đứng sau dấu ":" hoặc ";" ở cấp văn bản; không thay đổi dữ liệu Workbook.
+// Shared MathText handles subpart separation and equation-system layout.
 function formatStatement(statement: string) {
-  const displayText = statement.replace(/([:;])\\s*(?=\\([a-z]\\)\\s*)/gi, "$1\\n");
-  return <div className="question-rendered"><MathText content={displayText} /></div>;
+  return <div className="question-rendered"><MathText content={statement} /></div>;
 }
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{
