@@ -15,6 +15,15 @@ const norm = (value: unknown) => String(value ?? "").toLocaleLowerCase("vi")
 const unique = (values: (string | null)[]) => [...new Set(values.filter((v): v is string => !!v?.trim()))]
   .sort((a,b)=>a.localeCompare(b,"vi"));
 
+// Tách các ý/câu lớn để đề dài không bị dồn thành một khối chữ.
+function formatStatement(statement: string) {
+  const parts = statement
+    .replace(/\\s+(?=\\(\\d+\\)\\s*)/g, "\\n")
+    .replace(/\\s+(?=[a-h]\\)\\s+)/g, "\\n")
+    .split("\\n");
+  return parts.map((part, index) => <span className="statement-line" key={index}>{part.trim()}</span>);
+}
+
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{
   q?: string; province?: string; year?: string; topic?: string; type?: string;
   difficulty?: string; verification?: string; digitization?: string; page?: string;
@@ -71,7 +80,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <div className="result-identity"><span className="result-index">{(page-1)*pageSize+index+1}</span><span className="result-code">{x.business_code}{x.question_number?" · Câu "+x.question_number:""}</span></div>
           <span className={x.publication_status==="PUBLISHED"?"status-published":"status-draft"}>{x.publication_status==="PUBLISHED"?"Đã công bố":"Bản ghi tham khảo"}</span>
         </div>
-        <p className="question-excerpt">{x.original_statement||x.normalized_statement||"Chưa có nguyên văn đề."}</p>
+        <div className="question-excerpt">{formatStatement(x.original_statement||x.normalized_statement||"Chưa có nguyên văn đề.")}</div>
         <div className="result-primary-meta">
           {[x.province,x.school_year&&"Năm học "+x.school_year,x.topic,x.problem_type].filter(Boolean).map((v,i)=><span key={i}>{v}</span>)}
         </div>
