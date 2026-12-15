@@ -20,12 +20,13 @@ function createPublicClient() {
 export const getHomeStats = unstable_cache(
   async () => {
     const supabase = createPublicClient();
-    const [{ count: questions }, { count: exams }, { count: topics }] = await Promise.all([
+    const [{ count: questions }, { count: exams }, { count: topics }, { count: methodQuestions }] = await Promise.all([
       supabase.from("questions").select("*", { count: "exact", head: true }),
       supabase.from("exams").select("*", { count: "exact", head: true }),
       supabase.from("topics").select("*", { count: "exact", head: true }),
+      supabase.from("questions").select("*", { count: "estimated", head: true }).not("workbook_method", "is", null),
     ]);
-    return { questions, exams, topics };
+    return { questions, exams, topics, methodQuestions };
   },
   ["hsg-home-stats-v1"],
   { revalidate: 60, tags: ["hsg-public-data"] }
