@@ -10,13 +10,12 @@ const file=value("--file");
 if(!file) throw new Error("Thiếu --file <workbook.xlsx>.");
 const commit=flag("--commit");
 const wb=XLSX.read(readFileSync(file),{type:"buffer",cellDates:true});
-// Nhập đủ 10 sheet của Workbook v3.7; HuongDan là sheet không có hàng tiêu đề.
-const sheets=["DeThi","BaiToan","BoDe","PhuongPhap","ChuyenDe","Nguon","NhatKy","DanhMuc","HuongDan","TaiLieuSoHoa"];
+// Nhập 9 sheet dữ liệu; HuongDan chỉ là tài liệu hướng dẫn, không nhập vào CSDL.
+const sheets=["DeThi","BaiToan","BoDe","PhuongPhap","ChuyenDe","Nguon","NhatKy","DanhMuc","TaiLieuSoHoa"];
 const missing=sheets.filter(s=>!wb.SheetNames.includes(s));
 if(missing.length) throw new Error("Thiếu sheet: "+missing.join(", "));
 const rows=(s:string):Row[]=>XLSX.utils.sheet_to_json<Row>(wb.Sheets[s],{defval:null,raw:false});
-const guideRows=():Row[]=>XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets.HuongDan,{header:1,defval:null,raw:false}).map((values,i)=>({row_number:i+1,values}));
-const data=Object.fromEntries(sheets.map(s=>[s,s==="HuongDan"?guideRows():rows(s)])) as Record<string,Row[]>;
+const data=Object.fromEntries(sheets.map(s=>[s,rows(s)])) as Record<string,Row[]>;
 const str=(v:unknown):string|null=>v===null||v===undefined||String(v).trim()===""?null:String(v).trim();
 const dateOnly=(v:unknown):string|null=>{const value=str(v);if(!value)return null;const dmy=value.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(dmy)return `${dmy[3]}-${dmy[2].padStart(2,"0")}-${dmy[1].padStart(2,"0")}`;const iso=value.match(/^(\d{4}-\d{2}-\d{2})/);return iso?iso[1]:value;};
 const split=(v:unknown)=>[...new Set(String(v??"").split(/[;；,，|｜]/).map(x=>x.trim()).filter(Boolean))];
