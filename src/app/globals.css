@@ -815,3 +815,19 @@ input,select,textarea,button{
 .handbook-warning{font-size:12px!important;color:var(--muted)!important}
 .handbook-actions{margin-top:14px;padding-top:11px;border-top:1px solid var(--line);font-size:12px}
 @media(max-width:760px){.handbook-grid{grid-template-columns:1fr}.handbook-card{padding:16px}}
+
+/* Deep mathematics handbook */
+.handbook-deep{display:grid;gap:12px;margin-top:17px;padding-top:15px;border-top:1px solid var(--line)}
+.handbook-deep section{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.handbook-deep h4,.handbook-linked h4{margin:0 0 7px;color:var(--green);font-size:13px}
+.handbook-deep p,.handbook-deep li{font-size:13px;line-height:1.75;color:var(--ink)}
+.handbook-deep p{margin:0}
+.handbook-deep ol,.handbook-deep ul{margin:0;padding-left:20px}
+.handbook-deep li+li{margin-top:5px}
+.handbook-linked{display:grid;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.handbook-linked article{padding:13px;border:1px solid color-mix(in srgb,var(--green) 25%,var(--line));border-radius:11px;background:var(--soft)}
+.handbook-linked-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.handbook-linked-top strong{font-size:12px;color:var(--green)}
+.handbook-linked-top span{font-size:11px;color:var(--muted)}
+.handbook-linked article p{font-size:13px;line-height:1.7;color:var(--ink)}
+.handbook-linked article>a{font-size:12px;font-weight:700;color:var(--green);text-decoration:none}
