@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@400;500;600;700&family=STIX+Two+Math&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Lora:wght@400;500;600;700&family=STIX+Two+Math&display=swap');
 
 :root{--ink:#15253b;--muted:#65758b;--navy:#102a43;--navy-2:#183d5d;--green:#087f66;--green-2:#0e9b7b;--mint:#e7f5f0;--line:#e3eaf0;--surface:#fff;--canvas:#f4f7fa;--gold:#d6a84b;--shadow:0 16px 40px rgba(16,42,67,.08)}
 *{box-sizing:border-box}
@@ -839,7 +839,7 @@ input,select,textarea,button{
 .topic-detail-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);gap:20px;align-items:start}
 .topic-detail-main,.topic-detail-aside{display:grid;gap:15px;min-width:0}
 .topic-detail-panel{padding:20px;border:1px solid var(--line);border-radius:15px;background:var(--card,var(--surface));color:var(--ink)}
-.topic-detail-panel h2{font-family:Literata,Georgia,serif;font-size:20px;margin:4px 0 12px}
+.topic-detail-panel h2{font-family:'Be Vietnam Pro',Arial,sans-serif;font-size:19px;font-weight:700;letter-spacing:0;line-height:1.5;margin:4px 0 12px}
 .topic-detail-panel p,.topic-detail-panel li{font-size:14px;line-height:1.8;color:var(--muted)}
 .topic-detail-panel ol{padding-left:21px;margin:8px 0}
 .topic-detail-panel li+li{margin-top:7px}
@@ -867,3 +867,7 @@ input,select,textarea,button{
  .brand small{font-size:8px}
  .nav-links{gap:8px;font-size:10.5px}
 }
+
+/* Vietnamese diacritics: use a Vietnamese-capable UI font in topic learning headings. */
+.topic-detail-panel h2,.topic-detail-panel p,.topic-detail-panel li,
+.topic-detail-panel .section-kicker{font-family:'Be Vietnam Pro',Arial,sans-serif;font-kerning:normal;letter-spacing:0}
