@@ -48,14 +48,14 @@ export default async function ExamsPage({searchParams}:{searchParams:Promise<{
   return <main>
     <div className="page-intro"><p className="eyebrow">Ngân hàng tri thức · Tuyển tập đề thi</p><h1>Đề thi học sinh giỏi Toán 9</h1>
       <p>Tìm theo nhiều từ khóa và kết hợp lọc địa phương, năm học, cấp thi, loại kỳ thi và tình trạng kiểm chứng.</p></div>
-    <section className="search-panel"><form className="exam-filter exam-filter-advanced" action="/exams">
+    <section className="search-panel"><form key={[q,province,year,level,kind,verification].join("|")} className="exam-filter exam-filter-advanced" action="/exams">
       <label className="filter-field filter-keywords"><span>Từ khóa</span><input className="search-input" name="q" defaultValue={q} placeholder="Mã đề, tên đề, tỉnh, đơn vị tổ chức, năm học..."/></label>
       {select("province","Tỉnh / thành",provinces,province)}
       {select("year","Năm học",years,year)}
       {select("level","Cấp thi",levels,level)}
       {select("kind","Loại kỳ thi",kinds,kind)}
       {select("verification","Trạng thái kiểm chứng",verifications,verification)}
-      <div className="filter-actions"><button className="search-submit" type="submit">Tìm đề thi</button><a className="filter-reset" href="/exams">Xóa bộ lọc</a></div>
+      <div className="filter-actions"><button className="search-submit" type="submit">Tìm đề thi</button><Link className="filter-reset" href="/exams" scroll={false}>Xóa bộ lọc</Link></div>
     </form></section>
     <p className="result-summary">Tìm thấy <strong>{filtered.length}</strong> đề thi · Trang {page}/{pageCount}.</p>
     {error?<div className="empty-state"><strong>Chưa tải được danh sách đề thi</strong>Kiểm tra kết nối hoặc quyền đọc dữ liệu.</div>:
