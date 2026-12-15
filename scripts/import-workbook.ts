@@ -18,6 +18,17 @@ const data=Object.fromEntries(sheets.map(s=>[s,rows(s)])) as Record<string,Row[]
 const str=(v:unknown):string|null=>v===null||v===undefined||String(v).trim()===""?null:String(v).trim();
 const dateOnly=(v:unknown):string|null=>{const value=str(v);if(!value)return null;const dmy=value.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(dmy)return `${dmy[3]}-${dmy[2].padStart(2,"0")}-${dmy[1].padStart(2,"0")}`;const iso=value.match(/^(\d{4}-\d{2}-\d{2})/);return iso?iso[1]:value;};
 const split=(v:unknown)=>String(v??"").split(/[;；,，]/).map(x=>x.trim()).filter(Boolean);
+const directPdfUrl=(row:Row):string|null=>{
+  const candidates=[str(row.NguonURL),str(row.GhiChu)].filter(Boolean) as string[];
+  for(const candidate of candidates){
+    const matches=candidate.match(/https?:\\/\\/[^\\s"'<>|]+/g)??[];
+    for(const raw of matches){
+      const clean=raw.replace(/[),.;]+$/,"");
+      if(/\\.pdf(?:[?#][^\\s]*)?$/i.test(clean))return clean;
+    }
+  }
+  return null;
+};
 const errors:string[]=[];
 const unique=(sheet:string,key:string)=>{const seen=new Set<string>();data[sheet].forEach((r,i)=>{const k=str(r[key]);if(!k)errors.push(`${sheet} dòng ${i+2}: thiếu ${key}`);else if(seen.has(k))errors.push(`${sheet} dòng ${i+2}: trùng ${key}=${k}`);else seen.add(k);});};
 for(const [s,k] of [["DeThi","MaDe"],["BaiToan","MaBai"],["BoDe","MaBoDe"],["PhuongPhap","MaPP"],["ChuyenDe","MaCD"],["Nguon","MaNguon"]] as const) unique(s,k);
@@ -48,7 +59,7 @@ try {
 const sourceRows=data.Nguon.map(r=>({business_code:str(r.MaNguon),name:str(r.TenNguon)??String(r.MaNguon),source_type:str(r.LoaiNguon),organization:str(r.DonVi),url:str(r.URLGoc),scope:str(r.PhamVi),reliability:str(r.DoTinCay),checked_at:dateOnly(r.NgayKiemTra),notes:str(r.GhiChu),access_status:str(r.TrangThaiTruyCap),raw_data:r}));
 await upsert("sources",sourceRows);
 const sourceIds=new Map((await must(db.from("sources").select("id,business_code"))??[]).map((r:IdRow)=>[r.business_code,r.id]));
-const docs=data.DeThi.filter(r=>str(r.TenTepGoc)||str(r.NguonURL)).map(r=>({business_code:`DOC-${r.MaDe}`,source_id:sourceIds.get(str(r.MaNguon)??"")??null,title:str(r.TenKyThi)??String(r.MaDe),original_filename:str(r.TenTepGoc),file_url:str(r.NguonURL),page_count:Number(r.SoTrang)||null,collected_at:dateOnly(r.NgayThuThap),verification_status:str(r.TrangThaiKiemTra),notes:str(r.GhiChu),raw_data:r}));
+const docs=data.DeThi.filter(r=>directPdfUrl(r)).map(r=>({business_code:`DOC-${r.MaDe}`,source_id:sourceIds.get(str(r.MaNguon)??"")??null,title:str(r.TenKyThi)??String(r.MaDe),original_filename:str(r.TenTepGoc),file_url:directPdfUrl(r),page_count:Number(r.SoTrang)||null,collected_at:dateOnly(r.NgayThuThap),verification_status:str(r.TrangThaiKiemTra),notes:str(r.GhiChu),raw_data:r}));
 await upsert("documents",docs);
 const docIds=new Map((await must(db.from("documents").select("id,business_code"))??[]).map((r:IdRow)=>[r.business_code,r.id]));
 const examRows=data.DeThi.map(r=>({business_code:str(r.MaDe),title:str(r.TenKyThi)??String(r.MaDe),school_year:str(r.NamHoc),province:str(r.TinhThanh),exam_level:str(r.CapThi),organizer:str(r.DonViToChuc),subject:str(r.MonThi),duration:str(r.ThoiGianLamBai),score_scale:str(r.ThangDiem),exam_type:str(r.LoaiDe),source_id:sourceIds.get(str(r.MaNguon)??"")??null,document_id:docIds.get(`DOC-${r.MaDe}`)??null,collected_at:dateOnly(r.NgayThuThap),verification_status:str(r.TrangThaiKiemTra),notes:str(r.GhiChu),raw_data:r}));
