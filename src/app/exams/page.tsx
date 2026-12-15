@@ -22,9 +22,15 @@ export default async function ExamsPage({searchParams}:{searchParams:Promise<{
   const requestedPage=Math.max(1,Number.parseInt(p.page??"1",10)||1),pageSize=24;
   const supabase=await createSupabaseServerClient();
   // Khởi chạy đồng thời danh sách đề và các danh mục lọc để tránh waterfall truy vấn.
-  const examsPromise=supabase.from("exams")
-    .select("id,business_code,title,school_year,province,exam_level,organizer,exam_type,duration,verification_status,publication_status,document:documents(file_url,original_filename),source:sources(url)")
-    .order("school_year",{ascending:false}).order("province",{ascending:true}).range(0,1999);
+  let examsQuery=supabase.from("exams")
+    .select("id,business_code,title,school_year,province,exam_level,organizer,exam_type,duration,verification_status,publication_status,document:documents(file_url,original_filename),source:sources(url)");
+  // Lọc ngay tại PostgreSQL thay vì tải toàn bộ đề rồi mới lọc trong Node.js.
+  if(province) examsQuery=examsQuery.eq("province",province);
+  if(year) examsQuery=examsQuery.eq("school_year",year);
+  if(level) examsQuery=examsQuery.eq("exam_level",level);
+  if(kind) examsQuery=examsQuery.eq("exam_type",kind);
+  if(verification) examsQuery=examsQuery.eq("verification_status",verification);
+  const examsPromise=examsQuery.order("school_year",{ascending:false}).order("province",{ascending:true}).range(0,1999);
   const [examsResult,filterRows]=await Promise.all([
     examsPromise,
     supabase.from("exams")
