@@ -18,9 +18,9 @@ const unique = (values: (string | null)[]) => [...new Set(values.filter((v): v i
 // Tách các ý/câu lớn để đề dài không bị dồn thành một khối chữ.
 function formatStatement(statement: string) {
   const parts = statement
-    .replace(/\\s+(?=\\(\\d+\\)\\s*)/g, "\\n")
-    .replace(/\\s+(?=[a-h]\\)\\s+)/g, "\\n")
-    .split("\\n");
+    .replace(/\s+(?=\(\d+\)\s*)/g, "\n")
+    .replace(/\s+(?=[a-h]\)\s+)/g, "\n")
+    .split("\n");
   return parts.map((part, index) => <span className="statement-line" key={index}>{part.trim()}</span>);
 }
 
