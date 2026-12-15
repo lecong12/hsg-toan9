@@ -11,8 +11,8 @@ const links = [
   { href: "/exams", label: "Đề thi" },
   { href: "/topics", label: "Chuyên đề kiến thức" },
   { href: "/methods", label: "Phương pháp giải toán" },
-  { href: "/solutions", label: "Thư viện lời giải" },
   { href: "/practice", label: "Phòng luyện tập" },
+  { href: "/solutions", label: "Thư viện lời giải" },
   { href: "/practice/history", label: "Lịch sử luyện tập" },
 ];
 
