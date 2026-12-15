@@ -3,7 +3,7 @@ import katex from "katex";
 /** Render only explicitly delimited math; leave all other source text untouched. */
 export default function MathText({ content }: { content: string | null | undefined }) {
   if (!content) return null;
-  const token = /\\\\\\[([\\s\\S]+?)\\\\\\]|\\\\\\(([\\s\\S]+?)\\\\\\)/g;
+  const token = /\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)/g;
   const nodes: React.ReactNode[] = [];
   let last = 0;
   let match: RegExpExecArray | null;
@@ -14,7 +14,7 @@ export default function MathText({ content }: { content: string | null | undefin
     const latex = display ? match[1] : match[2];
     let html = "";
     try {
-      html = katex.renderToString(latex.trim(), { displayMode: display, throwOnError: false, strict: "ignore", trust: false, output: "htmlAndMathml" });
+      html = katex.renderToString(latex.trim(), { displayMode: display, throwOnError: false, strict: "ignore", trust: false, output: "htmlAndmathml" });
     } catch {
       html = "";
     }

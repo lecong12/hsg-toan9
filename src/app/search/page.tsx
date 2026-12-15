@@ -18,8 +18,7 @@ const unique = (values: (string | null)[]) => [...new Set(values.filter((v): v i
 
 // Chỉ giữ các ngắt dòng có sẵn trong nguyên văn; không tự nhận diện a), b) trong biểu thức.
 function formatStatement(statement: string) {
-  const parts = statement.replace(/\r\n?/g, "\n").split("\n");
-  return parts.map((part, index) => <span className="statement-line" key={index}><MathText content={part.trim()} /></span>);
+  return <div className="question-rendered"><MathText content={statement} /></div>;
 }
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{
@@ -95,7 +94,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <div className="result-identity"><span className="result-index">{(page-1)*pageSize+index+1}</span><span className="result-code">{x.business_code}{x.question_number?" · Câu "+x.question_number:""}</span></div>
           <span className={x.publication_status==="PUBLISHED"?"status-published":"status-draft"}>{x.publication_status==="PUBLISHED"?"Đã công bố":"Bản ghi tham khảo"}</span>
         </div>
-        <div className="question-excerpt">{formatStatement(x.original_statement||x.normalized_statement||"Chưa có nguyên văn đề.")}</div>
+        <div className="question-excerpt">{formatStatement(x.normalized_statement||x.original_statement||"Chưa có nguyên văn đề.")}</div>
         <div className="result-primary-meta">
           {[x.province,x.school_year&&"Năm học "+x.school_year,x.topic,x.problem_type].filter(Boolean).map((v,i)=><span key={i}>{v}</span>)}
         </div>
