@@ -126,3 +126,20 @@
 .global-back-button:hover{color:var(--ink);border-color:var(--green);background:var(--mint)}
 .global-back-button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 @media(max-width:600px){.global-backbar{width:calc(100% - 28px);margin-top:9px}.global-back-button{padding:7px 10px}}
+
+
+/* Compact account action in the main and mobile navigation. */
+.nav-account-button{appearance:none;border:0;background:transparent;font:inherit;cursor:pointer}
+.nav-account-button:hover{color:var(--green)}
+.nav-account-button:disabled{opacity:.65;cursor:wait}
+.mobile-account-action{display:block;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:var(--mint);color:var(--green);font:inherit;font-size:13px;font-weight:800;text-align:left;cursor:pointer}
+.account-profile-card{max-width:520px;margin:22px auto}
+.account-profile-heading{display:flex;align-items:center;gap:13px;margin-bottom:19px}
+.account-avatar{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:14px;background:var(--mint);color:var(--green);font-size:20px;font-weight:800}
+.account-profile-heading>div{display:grid;gap:4px;min-width:0}
+.account-profile-heading strong{font-size:17px;color:var(--ink)}
+.account-profile-heading span{font-size:11px;color:var(--muted)}
+.account-email-label{display:grid;gap:7px;color:var(--ink);font-size:11px;font-weight:700}
+.account-email-label input{width:100%;min-height:43px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--ink);padding:10px 12px}
+.account-profile-note{margin:14px 0 0;color:var(--muted);font-size:11px;line-height:1.7}
+.account-profile-note a{color:var(--green);font-weight:800;text-decoration:underline}
