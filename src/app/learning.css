@@ -143,3 +143,22 @@
 .account-email-label input{width:100%;min-height:43px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--ink);padding:10px 12px}
 .account-profile-note{margin:14px 0 0;color:var(--muted);font-size:11px;line-height:1.7}
 .account-profile-note a{color:var(--green);font-weight:800;text-decoration:underline}
+
+
+/* Compact Google-first sign-in dialog */
+.account-auth-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(3,10,17,.72);backdrop-filter:blur(5px)}
+.account-auth-dialog{position:relative;width:min(100%,470px);max-height:min(90vh,820px);overflow-y:auto;padding:28px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 24px 80px rgba(0,0,0,.35);color:var(--ink)}
+.account-auth-close{position:absolute;top:12px;right:14px;width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--muted);font-size:22px;line-height:1;cursor:pointer}
+.account-auth-dialog>.eyebrow{margin:0 42px 7px 0;color:var(--green);font-size:10px;font-weight:850;letter-spacing:.15em;text-transform:uppercase}
+.account-auth-dialog h2{margin:0;color:var(--navy);font-family:Literata,Georgia,serif;font-size:27px}
+.account-auth-description{margin:7px 0 20px;color:var(--muted);font-size:12px;line-height:1.7}
+.account-google-primary{display:flex;width:100%;min-height:49px;align-items:center;justify-content:center;gap:11px;border:1px solid color-mix(in srgb,#4285F4 35%,var(--line));border-radius:10px;background:var(--soft);color:var(--ink);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.account-google-primary>span{font-size:21px;font-weight:900;color:#4285F4}
+.account-google-primary:hover{border-color:#4285F4;background:var(--mint)}
+.account-google-primary:disabled{opacity:.6;cursor:wait}
+.account-email-toggle{display:flex;width:100%;justify-content:space-between;align-items:center;margin-top:13px;padding:12px 2px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--green);font:inherit;font-size:12px;font-weight:800;text-align:left;cursor:pointer}
+.account-email-toggle span{font-size:18px}
+.account-auth-dialog .auth-card{max-width:none;margin:14px 0 0;padding:15px;border-radius:12px}
+.account-auth-dialog .auth-note{margin-top:14px}
+.account-auth-dialog>.auth-note{margin-bottom:0}
+@media(max-width:520px){.account-auth-overlay{padding:12px;align-items:center}.account-auth-dialog{padding:22px 17px;border-radius:15px;max-height:88vh}.account-auth-dialog h2{font-size:24px}}
