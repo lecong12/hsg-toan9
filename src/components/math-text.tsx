@@ -5,7 +5,7 @@ const EXPLICIT_MATH = /\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)/g;
 const SYSTEM_PATTERN = /\b(Giải\s+hệ(?:\s+phương\s+trình)?)\s+([^;\n]+?)\s*;\s*([^.;\n]+?)(?=\.|$)/gi;
 const SUBPART_PATTERN = /(^|[\n:;.!?]\s+)(\(?[a-h]\))(?=\s)/gim;
 const MATH_ATOM = String.raw`(?:√\s*[A-Za-z0-9]+|[A-Za-z]+(?:[⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉]+)?|\d+|\([^()]+\))`;
-const MATH_RUN = new RegExp(`${MATH_ATOM}(?:\\s*[+\\-*/=<>≤≥≠≈±×÷·−#]\\s*${MATH_ATOM})+`, "g");
+const MATH_RUN = new RegExp(`${MATH_ATOM}(?:\\s*[+\\-*/=<>≤≥≠≈±×÷·−]\\s*${MATH_ATOM})+`, "g");
 const SUPER: Record<string, string> = { "⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁺":"+","⁻":"-","⁼":"=","⁽":"(","⁾":")" };
 const SUB: Record<string, string> = { "₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9" };
 
@@ -14,7 +14,7 @@ function convertUnicodeMath(source: string): string {
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾]+/g, (s) => "^{" + [...s].map(c => SUPER[c] ?? c).join("") + "}")
     .replace(/[₀₁₂₃₄₅₆₇₈₉]+/g, (s) => "_{" + [...s].map(c => SUB[c] ?? c).join("") + "}")
     .replace(/√\s*([A-Za-z0-9]+|\([^()]*\))/g, (_, term: string) => "\\sqrt{" + (term.startsWith("(") ? term.slice(1,-1) : term) + "}")
-    .replace(/≤/g,"\\le ").replace(/≥/g,"\\ge ").replace(/[≠≢≭]/g,"\\ne ").replace(/#/g,"\\ne ")
+    .replace(/≤/g,"\\le ").replace(/≥/g,"\\ge ").replace(/[≠≢≭]/g,"\\ne ")
     .replace(/≈/g,"\\approx ").replace(/±/g,"\\pm ").replace(/×/g,"\\times ")
     .replace(/÷/g,"\\div ").replace(/·/g,"\\cdot ").replace(/−/g,"-");
   value = value.replace(/\(([^()]+)\)\s*\/\s*\(([^()]+)\)/g, (_, a: string, b: string) => "\\frac{" + a + "}{" + b + "}");
@@ -104,7 +104,7 @@ function renderAutoMathOnly(text: string, nextKey: () => number): ReactNode[] {
   let last = 0;
   for (const match of text.matchAll(MATH_RUN)) {
     const candidate = match[0].trim();
-    if (!/[=<>≤≥≠≢≭#≈+*/√×÷·^]/.test(candidate) || !/[A-Za-z0-9]/.test(candidate)) continue;
+    if (!/[=<>≤≥≠≢≭≈+*/√×÷·^]/.test(candidate) || !/[A-Za-z0-9]/.test(candidate)) continue;
     const start = (match.index ?? 0) + match[0].indexOf(candidate);
     const end = start + candidate.length;
     if (start > last) nodes.push(<span key={nextKey()} className="math-text-plain">{text.slice(last, start)}</span>);
