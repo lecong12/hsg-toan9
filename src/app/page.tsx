@@ -10,7 +10,7 @@ export default async function Home() {
         <p className="eyebrow">Không gian tri thức · Bồi dưỡng học sinh giỏi</p>
         <div className="hero-row">
           <div>
-            <h1>Tra cứu và chinh phục Toán 9</h1>
+            <h1>Chinh phục Toán 9</h1>
           </div>
         </div>
       </div>
