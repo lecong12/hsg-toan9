@@ -7,7 +7,8 @@ export const metadata = {
   description: "Quản lý tài khoản, lưu bài giải và theo dõi tiến bộ."
 };
 
-export default async function AuthPage({ searchParams }: { searchParams: Promise<{ oauth_error?: string }> }) {\n  const params = await searchParams;
+export default async function AuthPage({ searchParams }: { searchParams: Promise<{ oauth_error?: string }> }) {
+  const params = await searchParams;
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
 
