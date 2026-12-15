@@ -38,7 +38,7 @@ main{width:min(1180px,calc(100% - 48px));margin:0 auto;padding:48px 0 76px}
 .section-kicker{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--green);font-weight:800;margin:0 0 5px}
 .section-heading h2{font-family:Literata,Georgia,serif;font-size:27px;letter-spacing:-.025em;color:var(--navy);margin:0}
 .section-desc{font-size:13px;color:var(--muted);margin:7px 0 0}
-.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+.feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
 .feature-card{background:white;border:1px solid var(--line);border-radius:16px;padding:24px;min-height:190px;transition:transform .2s,border-color .2s,box-shadow .2s}
 .feature-card:hover{transform:translateY(-3px);border-color:#b9d9cf;box-shadow:var(--shadow)}
 .feature-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:13px;background:#edf6f4;color:var(--green);font-size:21px;margin-bottom:17px}
@@ -70,6 +70,7 @@ main{width:min(1180px,calc(100% - 48px));margin:0 auto;padding:48px 0 76px}
 .empty-state{text-align:center;padding:45px 20px;color:var(--muted)}
 .empty-state strong{display:block;color:var(--navy);font-size:15px;margin-bottom:5px}
 .muted{color:var(--muted)}
+@media(max-width:1000px){.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.nav-wrap,main,.footer-inner{width:min(100% - 32px,1180px)}.site-header{height:66px}.nav-links{gap:14px}.nav-links a:not(.nav-cta){display:none}.hero{padding:40px 26px;border-radius:19px}.hero p{font-size:14px}.stats-grid{grid-template-columns:1fr;gap:10px;margin:16px 0 42px}.stat-card{padding:15px 18px}.feature-grid{grid-template-columns:1fr}.section-heading h2{font-size:23px}.footer-inner{flex-direction:column;gap:5px}main{padding-top:28px}.page-intro h1{font-size:30px}}
 @media(max-width:440px){.brand{font-size:14px}.brand-mark{width:37px;height:37px}.nav-cta{padding:9px 11px;font-size:11px}.hero h1{font-size:35px}.search-panel{padding:14px}.search-form{flex-direction:column}.search-submit{padding:13px}.result-card{padding:16px}}
 
@@ -754,3 +755,18 @@ input,select,textarea,button{
   .result-card-compact .question-excerpt,.question-excerpt{font-size:14.5px;line-height:1.8}
 }
 
+
+/* Mathematical principles learning library */
+.principles-note{margin:0 0 20px;padding:17px 20px;border:1px solid color-mix(in srgb,var(--green) 28%,var(--line));border-radius:13px;background:var(--soft);color:var(--ink)}
+.principles-note strong{color:var(--green);font-size:14px}
+.principles-note p{margin:5px 0 0;font-size:13px;line-height:1.8;color:var(--muted)}
+.principles-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.principle-card{min-width:0;padding:21px;border:1px solid var(--line);border-radius:15px;background:var(--surface);color:var(--ink)}
+.principle-card h2{margin:13px 0 15px;font-family:var(--font-heading),Georgia,serif;font-size:20px;font-weight:600;line-height:1.4;color:var(--navy)}
+.principle-field,.principle-example,.principle-caution{margin-top:11px;padding:12px 14px;border-radius:10px;background:var(--soft)}
+.principle-field strong,.principle-example strong,.principle-caution strong{font-size:12px;color:var(--green)}
+.principle-field p,.principle-example p,.principle-caution p{margin:5px 0 0;font-size:13px;line-height:1.8;color:var(--ink)}
+.principle-example{background:color-mix(in srgb,var(--green) 7%,var(--surface))}
+.principle-caution{background:color-mix(in srgb,var(--gold) 9%,var(--surface))}
+.principle-caution strong{color:#9a7028}
+@media(max-width:760px){.principles-list{grid-template-columns:1fr}.principle-card{padding:17px}}
