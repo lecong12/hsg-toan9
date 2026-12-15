@@ -9,7 +9,7 @@ type Question = {
   school_year: string | null; province: string | null; question_number: string | null;
   workbook_method: string | null; workbook_set: string | null;
   verification_status: string | null; digitization_status: string | null;
-  source_description: string | null; notes: string | null;
+  source_description: string | null; notes: string | null;\n  solutions: { content: string; origin: string; verification_status: string | null; source_description: string | null; is_preferred: boolean }[];
 };
 const norm = (value: unknown) => String(value ?? "").toLocaleLowerCase("vi")
   .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
@@ -31,7 +31,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const requestedPage=Math.max(1,Number.parseInt(p.page??"1",10)||1), pageSize=30;
   const supabase=await createSupabaseServerClient();
   const {data,error}=await supabase.from("questions")
-    .select("id,business_code,original_statement,normalized_statement,topic,problem_type,difficulty,publication_status,source_exam_id,school_year,province,question_number,workbook_method,workbook_set,verification_status,digitization_status,source_description,notes")
+    .select("id,business_code,original_statement,normalized_statement,topic,problem_type,difficulty,publication_status,source_exam_id,school_year,province,question_number,workbook_method,workbook_set,verification_status,digitization_status,source_description,notes,solutions(content,origin,verification_status,source_description,is_preferred)")
     .order("business_code",{ascending:true}).range(0,1999);
   const all=(data??[]) as Question[];
   // Nạp danh mục lọc bằng truy vấn riêng; không phụ thuộc tập kết quả/từ khóa đang tìm.
@@ -101,7 +101,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         <div className="result-card-footer">
           <div className="result-actions">
             {x.original_statement&&x.normalized_statement&&x.original_statement!==x.normalized_statement&&<details className="normalized-detail"><summary>Bản chuẩn hóa</summary><p><MathText content={x.normalized_statement} /></p></details>}
-            <details className="result-more"><summary>Thông tin chi tiết</summary><div className="result-more-content">
+            {x.solutions?.length>0&&<details className="solution-detail"><summary>Lời giải ({x.solutions.length})</summary><div className="solution-list">{x.solutions.map((solution,i)=><section className="solution-item" key={i}><p className="solution-meta"><strong>{solution.origin}</strong>{solution.verification_status?` · ${solution.verification_status}`:""}{solution.is_preferred?" · Lời giải ưu tiên":""}</p><MathText content={solution.content}/>{solution.source_description&&<p className="muted">Nguồn: {solution.source_description}</p>}</section>)}</div></details>}\n            <details className="result-more"><summary>Thông tin chi tiết</summary><div className="result-more-content">
               {x.difficulty&&<p><strong>Độ khó:</strong> {x.difficulty}</p>}
               {x.verification_status&&<p><strong>Kiểm chứng:</strong> {x.verification_status}</p>}
               {x.digitization_status&&<p><strong>Số hóa:</strong> {x.digitization_status}</p>}
