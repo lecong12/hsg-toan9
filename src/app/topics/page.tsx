@@ -41,7 +41,7 @@ export default async function TopicsPage() {
         <div className="topic-group-heading"><span>{group}</span><span>{groupedTopics.get(group)?.length ?? 0} chuyên đề</span></div>
         <div className="topic-grid">{(groupedTopics.get(group) ?? []).map((topic) => {
           const pdfUrl = getPdfUrl(topic.raw_data);
-          return <article className="topic-card" key={topic.id}>
+          return <Link href={`/topics/${topic.id}`} className="topic-card topic-card-link" key={topic.id}>
             <div className="topic-card-top"><span className="result-code">{topic.business_code}</span><span className="topic-status">{topic.publication_status === "PUBLISHED" ? "Đã công bố" : "Tài liệu tham khảo"}</span></div>
             <h2>{topic.name}</h2>
             {topic.scope && <p><strong>Phạm vi:</strong> <MathText content={topic.scope} /></p>}
@@ -49,7 +49,7 @@ export default async function TopicsPage() {
             {topic.problem_types && <p><strong>Các dạng toán:</strong> <MathText content={topic.problem_types} /></p>}
             {topic.learning_content && <p><strong>Nội dung học tập:</strong> <MathText content={topic.learning_content} /></p>}
             <div className="topic-actions">{pdfUrl ? <a className="exam-document-link" href={pdfUrl} target="_blank" rel="noopener noreferrer">▤ Mở PDF ở tab mới ↗</a> : <span className="topic-no-pdf">Chưa có đường dẫn PDF được lưu trong dữ liệu chuyên đề.</span>}</div>
-          </article>;
+          </Link>;
         })}</div>
       </section>)}</div> : <div className="empty-state"><strong>Chưa có chuyên đề</strong>Dữ liệu chuyên đề chưa được nhập vào ngân hàng.</div>}
     <p className="back-link"><Link href="/">← Trở về trang chủ</Link></p>
