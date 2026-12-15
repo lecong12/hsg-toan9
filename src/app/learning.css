@@ -98,3 +98,22 @@
 .practice-grade-row p{margin:5px 0;font-size:11px;line-height:1.7;color:var(--ink)}
 .practice-grade-row small{font-size:10px;line-height:1.6;color:var(--muted)}
 .practice-grade-details details{margin-top:10px;padding:9px;border:1px solid var(--line);border-radius:8px}
+
+
+/* Clear entry points for practice, exam solving and attempt history. */
+.practice-entry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:22px 0 28px}
+.practice-entry-card{display:flex;flex-direction:column;align-items:flex-start;min-height:245px;padding:23px;border:1px solid var(--line);border-radius:15px;background:var(--surface);color:var(--ink);text-decoration:none;transition:border-color .18s,transform .18s,box-shadow .18s}
+.practice-entry-card:hover{border-color:var(--green);transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.08)}
+.practice-entry-card h2{margin:17px 0 8px;font-family:Literata,Georgia,serif;font-size:19px;color:var(--navy)}
+.practice-entry-card p{margin:0 0 20px;color:var(--muted);font-size:13px;line-height:1.8}
+.practice-entry-card .feature-arrow{margin-top:auto}
+.practice-entry-primary{border-color:color-mix(in srgb,var(--green) 55%,var(--line));background:linear-gradient(145deg,var(--surface),var(--mint))}
+.exam-card-actions{display:flex;justify-content:flex-start;margin-top:14px}
+.exam-practice-section{margin:32px 0}
+.exam-question-list{display:grid;gap:13px}
+.exam-question-card{padding:17px 19px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.exam-question-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.exam-question-heading strong{font-size:14px;color:var(--green)}
+.exam-question-card .question-excerpt{margin:10px 0 14px;line-height:1.9}
+@media(max-width:850px){.practice-entry-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.practice-entry-grid{grid-template-columns:1fr;gap:11px}.practice-entry-card{min-height:0;padding:18px}.practice-entry-card h2{font-size:17px}.exam-question-card{padding:14px}}
