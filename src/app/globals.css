@@ -944,3 +944,19 @@ input,select,textarea,button{
   .trust-icon{font-size:20px;flex:0 0 auto}
   .footer-inner{font-size:13px;line-height:1.7;flex-direction:column;gap:7px;padding:22px 0}
 }
+
+/* Definitive mobile header layout: brand first, all navigation controls below it at left. */
+@media(max-width:760px){
+  .site-header{height:auto!important;min-height:0;padding:10px 0 12px;overflow:visible}
+  .nav-wrap{width:calc(100% - 28px)!important;max-width:none;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:flex-start!important;align-items:center;gap:10px 0!important}
+  .brand{order:0;flex:1 0 100%;width:100%;min-width:0;justify-content:flex-start}
+  .nav-links{display:none!important}
+  .mobile-navigation{order:1;display:flex!important;position:static!important;flex:0 0 auto!important;width:100%;margin:0!important;padding:0!important;justify-content:flex-start!important;align-items:center;gap:9px}
+  .mobile-home-button,.mobile-menu-button{min-height:40px;padding:0 12px;font-size:12px}
+  .mobile-navigation>.theme-toggle{display:inline-flex!important;min-height:40px;width:40px;padding:0;flex:0 0 40px}
+  .mobile-menu-panel{position:fixed!important;top:auto!important;left:14px!important;right:auto!important;bottom:auto!important;margin-top:8px;width:min(310px,calc(100vw - 28px))!important;max-height:70vh;overflow-y:auto;z-index:1000}
+}
+@media(max-width:390px){
+  .nav-wrap{width:calc(100% - 24px)!important}
+  .mobile-navigation{gap:7px}
+}
