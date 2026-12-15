@@ -2,71 +2,62 @@ import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type Exam = {
-  id: string;
-  business_code: string;
-  title: string;
-  school_year: string | null;
-  province: string | null;
-  exam_level: string | null;
-  organizer: string | null;
-  exam_type: string | null;
-  duration: string | null;
-  verification_status: string | null;
-  publication_status: string;
-  document: { file_url: string | null; original_filename: string | null }[];
+  id:string; business_code:string; title:string; school_year:string|null; province:string|null;
+  exam_level:string|null; organizer:string|null; exam_type:string|null; duration:string|null;
+  verification_status:string|null; publication_status:string;
+  document:{file_url:string|null;original_filename:string|null}[];
 };
+const norm=(value:unknown)=>String(value??"").toLocaleLowerCase("vi")
+  .normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");
+const unique=(values:(string|null)[])=>[...new Set(values.filter((v):v is string=>!!v?.trim()))].sort((a,b)=>a.localeCompare(b,"vi"));
 
-export default async function ExamsPage({ searchParams }: { searchParams: Promise<{ q?: string; province?: string; year?: string }> }) {
-  const params = await searchParams;
-  const q = params.q?.trim() ?? "";
-  const province = params.province?.trim() ?? "";
-  const year = params.year?.trim() ?? "";
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.from("exams")
+export default async function ExamsPage({searchParams}:{searchParams:Promise<{
+  q?:string;province?:string;year?:string;level?:string;kind?:string;verification?:string;page?:string;
+}>}) {
+  const p=await searchParams,q=p.q?.trim()??"",province=p.province??"",year=p.year??"";
+  const level=p.level??"",kind=p.kind??"",verification=p.verification??"";
+  const requestedPage=Math.max(1,Number.parseInt(p.page??"1",10)||1),pageSize=24;
+  const supabase=await createSupabaseServerClient();
+  const {data,error}=await supabase.from("exams")
     .select("id,business_code,title,school_year,province,exam_level,organizer,exam_type,duration,verification_status,publication_status,document:documents(file_url,original_filename)")
-    .order("school_year", { ascending: false }).order("province", { ascending: true }).limit(1000);
-  const allExams = (data ?? []) as Exam[];
-  const provinces = [...new Set(allExams.map((exam) => exam.province).filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b, "vi"));
-  const matches = (value: string | null | undefined, term: string) =>
-    String(value ?? "").toLocaleLowerCase("vi").includes(term.toLocaleLowerCase("vi"));
-  const exams = allExams.filter((exam) =>
-    (!q || [exam.business_code, exam.title, exam.organizer, exam.province, exam.school_year,
-      exam.exam_level, exam.exam_type, exam.duration, exam.verification_status, exam.publication_status]
-      .some((value) => matches(value, q))) &&
-    (!province || matches(exam.province, province)) &&
-    (!year || matches(exam.school_year, year))
-  ).slice(0, 100);
+    .order("school_year",{ascending:false}).order("province",{ascending:true}).range(0,1999);
+  const all=(data??[]) as Exam[];
+  const provinces=unique(all.map(x=>x.province)),years=unique(all.map(x=>x.school_year));
+  const levels=unique(all.map(x=>x.exam_level)),kinds=unique(all.map(x=>x.exam_type));
+  const verifications=unique(all.map(x=>x.verification_status));
+  const terms=norm(q).split(/\s+/).filter(Boolean);
+  const filtered=all.filter(x=>{
+    const haystack=norm([x.business_code,x.title,x.organizer,x.province,x.school_year,x.exam_level,x.exam_type,x.duration,x.verification_status,x.publication_status,x.document?.[0]?.original_filename].join(" "));
+    return terms.every(t=>haystack.includes(t))&&(!province||x.province===province)&&(!year||x.school_year===year)&&
+      (!level||x.exam_level===level)&&(!kind||x.exam_type===kind)&&(!verification||x.verification_status===verification);
+  });
+  const pageCount=Math.max(1,Math.ceil(filtered.length/pageSize)),page=Math.min(requestedPage,pageCount);
+  const exams=filtered.slice((page-1)*pageSize,page*pageSize);
+  const query=(next:number)=>{const params=new URLSearchParams();for(const [k,v] of Object.entries({q,province,year,level,kind,verification}))if(v)params.set(k,v);params.set("page",String(next));return "/exams?"+params.toString();};
+  const select=(name:string,label:string,items:string[],value:string)=><label className="filter-field"><span>{label}</span><select className="search-input" name={name} defaultValue={value}><option value="">Tất cả</option>{items.map(v=><option key={v} value={v}>{v}</option>)}</select></label>;
   return <main>
-    <div className="page-intro">
-      <p className="eyebrow">Ngân hàng tri thức · Tuyển tập đề thi</p>
-      <h1>Đề thi học sinh giỏi Toán 9</h1>
-      <p>Tra cứu đề thi theo mã đề, tên đề, địa phương và năm học. Dữ liệu chưa kiểm chứng được ghi nhãn rõ ràng.</p>
-    </div>
-    <section className="search-panel">
-      <form className="exam-filter">
-        <input className="search-input" name="q" defaultValue={q} placeholder="Tìm theo mã đề, tên đề, tỉnh/thành, năm học, cấp thi, đơn vị..." aria-label="Tìm đề thi"/>
-        <input className="search-input" name="province" defaultValue={province} list="exam-provinces" placeholder="Tỉnh/thành" aria-label="Lọc theo tỉnh thành"/>
-        <datalist id="exam-provinces">{provinces.map(p=><option key={p} value={p}/>)}</datalist>
-        <input className="search-input year-filter" name="year" defaultValue={year} placeholder="Năm học" aria-label="Lọc theo năm học"/>
-        <button className="search-submit" type="submit">Tìm đề thi</button>
-      </form>
-    </section>
-    <p className="result-summary">Hiển thị <strong>{exams.length}</strong> đề thi{exams.length===100 ? " (tối đa 100 kết quả)" : ""} trong ngân hàng.</p>
-    {error ? <div className="empty-state"><strong>Chưa tải được danh sách đề thi</strong>Vui lòng thử tải lại trang. Nếu lỗi tiếp diễn, cần kiểm tra quyền đọc bảng exams trên Supabase.</div> :
-      exams.length ? <div className="exam-grid">{exams.map(exam=><article className="exam-card" key={exam.id}>
+    <div className="page-intro"><p className="eyebrow">Ngân hàng tri thức · Tuyển tập đề thi</p><h1>Đề thi học sinh giỏi Toán 9</h1>
+      <p>Tìm theo nhiều từ khóa và kết hợp lọc địa phương, năm học, cấp thi, loại kỳ thi và tình trạng kiểm chứng.</p></div>
+    <section className="search-panel"><form className="exam-filter exam-filter-advanced" action="/exams">
+      <label className="filter-field filter-keywords"><span>Từ khóa</span><input className="search-input" name="q" defaultValue={q} placeholder="Mã đề, tên đề, tỉnh, đơn vị tổ chức, năm học..."/></label>
+      {select("province","Tỉnh / thành",provinces,province)}
+      {select("year","Năm học",years,year)}
+      {select("level","Cấp thi",levels,level)}
+      {select("kind","Loại kỳ thi",kinds,kind)}
+      {select("verification","Trạng thái kiểm chứng",verifications,verification)}
+      <div className="filter-actions"><button className="search-submit" type="submit">Tìm đề thi</button><Link className="filter-reset" href="/exams">Xóa bộ lọc</Link></div>
+    </form></section>
+    <p className="result-summary">Tìm thấy <strong>{filtered.length}</strong> đề thi · Trang {page}/{pageCount}.</p>
+    {error?<div className="empty-state"><strong>Chưa tải được danh sách đề thi</strong>Kiểm tra kết nối hoặc quyền đọc dữ liệu.</div>:
+      exams.length?<div className="exam-grid">{exams.map(exam=><article className="exam-card" key={exam.id}>
         <div className="exam-card-top"><span className="result-code">{exam.business_code}</span><span className={exam.publication_status==="PUBLISHED"?"status-published":"status-draft"}>{exam.publication_status==="PUBLISHED"?"Đã công bố":"Chưa kiểm chứng · Bản nhập"}</span></div>
-        <h2>{exam.title}</h2>
-        <div className="exam-meta">
-          {exam.province && <span>⌖ {exam.province}</span>}
-          {exam.school_year && <span>▦ Năm học {exam.school_year}</span>}
-          {exam.exam_level && <span>◇ {exam.exam_level}</span>}
-          {exam.exam_type && <span>{exam.exam_type}</span>}
-          {exam.duration && <span>◷ {exam.duration}</span>}
-        </div>
-        {exam.organizer && <p className="exam-organizer">Đơn vị tổ chức: {exam.organizer}</p>}
-        {exam.verification_status && <p className="exam-verification">Tình trạng kiểm chứng: {exam.verification_status}</p>}
-        {exam.document?.[0]?.file_url && <Link className="exam-document-link" href={`/exams/${exam.id}`}><span aria-hidden="true">▤</span> Xem đề gốc PDF <span aria-hidden="true">→</span></Link>}
-      </article>)}</div> : <div className="empty-state"><strong>Không tìm thấy đề thi phù hợp</strong>Thử bỏ bớt điều kiện lọc hoặc thay đổi từ khóa.</div>}
+        <h2>{exam.title}</h2><div className="exam-meta">{exam.province&&<span>⌖ {exam.province}</span>}{exam.school_year&&<span>▦ Năm học {exam.school_year}</span>}
+          {exam.exam_level&&<span>◇ {exam.exam_level}</span>}{exam.exam_type&&<span>{exam.exam_type}</span>}{exam.duration&&<span>◷ {exam.duration}</span>}</div>
+        {exam.organizer&&<p className="exam-organizer">Đơn vị tổ chức: {exam.organizer}</p>}
+        {exam.verification_status&&<p className="exam-verification">Tình trạng kiểm chứng: {exam.verification_status}</p>}
+        {exam.document?.[0]?.file_url&&<Link className="exam-document-link" href={"/exams/"+exam.id}>▤ Xem đề gốc PDF →</Link>}
+      </article>)}</div>:<div className="empty-state"><strong>Không tìm thấy đề thi phù hợp</strong>Thử bỏ bớt điều kiện lọc hoặc thay đổi từ khóa.</div>}
+    {pageCount>1&&<nav className="pagination" aria-label="Phân trang">{page>1&&<Link href={query(page-1)}>← Trước</Link>}<span>Trang {page} / {pageCount}</span>{page<pageCount&&<Link href={query(page+1)}>Tiếp →</Link>}</nav>}
     <p className="back-link"><Link href="/">← Trở về trang chủ</Link></p>
   </main>;
 }
