@@ -74,7 +74,7 @@ export default function SolveWorkbench({questionId,questionCode,statement}:Props
      <button type="button" onClick={()=>insertText("\\Rightarrow ")} title="Suy ra">⇒</button>
     </div>
     <div className="solve-live-editor">
-     <div ref={livePreviewRef} className="solve-live-preview" aria-hidden="true">{answer ? <MathText content={answer}/> : <span className="solve-live-placeholder">Trình bày lời giải theo từng bước…\n\nCó thể nhập công thức LaTeX, ví dụ: \\(x^2-5x+6=0\\).</span>}</div>
+     <div ref={livePreviewRef} className="solve-live-preview" aria-hidden="true">{answer ? <MathText content={answer}/> : <span className="solve-live-placeholder">{"Trình bày lời giải theo từng bước…\\n\\nCó thể nhập công thức LaTeX, ví dụ: \\\\(x^2-5x+6=0\\\\)."}</span>}</div>
      <textarea ref={editorRef} className="solve-textarea solve-textarea-overlay" value={answer} onChange={e=>setAnswer(e.target.value)} onScroll={e=>{if(livePreviewRef.current)livePreviewRef.current.scrollTop=e.currentTarget.scrollTop;}} disabled={submitted} placeholder="" spellCheck={false} aria-label="Nhập lời giải; công thức được hiển thị trực tiếp"/>
     </div>
     <div className="solve-preview"><div className="solve-preview-title">Xem trước lời giải</div>{answer.trim()?<MathText content={answer}/>:<span className="muted">Công thức và nội dung sẽ hiển thị tại đây.</span>}</div>
