@@ -69,10 +69,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   ] as const));
   const query=(next:number)=>{const params=new URLSearchParams();for(const [k,v] of Object.entries({q,province,year,topic,type}))if(v)params.set(k,v);params.set("page",String(next));return "/search?"+params.toString();};
   const select=(name:string,label:string,items:string[],value:string)=><label className="filter-field"><span>{label}</span><select className="search-input" name={name} defaultValue={value}><option value="">Tất cả</option>{items.map(v=><option key={v} value={v}>{v}</option>)}</select></label>;
-  return <main>
-    <div className="page-intro"><p className="eyebrow">Kho đề · Tra cứu</p><h1>Tìm kiếm bài toán</h1>
-      <p>Tìm đồng thời nhiều từ khóa trên đề gốc, đề chuẩn hóa, mã bài, dạng toán, chủ đề, nguồn và thông tin kỳ thi; kết hợp các bộ lọc.</p></div>
-    <section className="search-panel">
+  return <main className="search-page-direct">
+    <section className="direct-search-tools" aria-label="Bộ lọc tra cứu">
       <form key={[q,province,year,topic,type].join("|")} className="question-filter" action="/search">
         <label className="filter-field filter-keywords"><span>Từ khóa (có thể nhập nhiều từ)</span><input className="search-input" name="q" defaultValue={q} placeholder="Ví dụ: hình học đường tròn tiếp tuyến..." aria-label="Từ khóa tìm kiếm"/></label>
         
