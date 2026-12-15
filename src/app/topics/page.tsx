@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type Topic = {
@@ -61,6 +62,6 @@ export default async function TopicsPage() {
           </div>
         </section>)}
       </div> : <div className="empty-state"><strong>Chưa có chuyên đề</strong>Dữ liệu chuyên đề chưa được nhập vào ngân hàng.</div>}
-    <p className="back-link"><a href="/">← Trở về trang chủ</a></p>
+    <p className="back-link"><Link href="/">← Trở về trang chủ</Link></p>
   </main>;
 }
