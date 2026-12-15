@@ -584,3 +584,25 @@ html {
     line-height: 1.9;
   }
 }
+
+
+/* Consistent mathematical writing layout across statements, solutions and AI feedback. */
+.math-text-content{display:grid;gap:0;min-width:0}
+.math-text-paragraph{margin:0 0 .9em;line-height:1.95;white-space:pre-line;overflow-wrap:anywhere;word-break:normal}
+.math-text-paragraph:last-child{margin-bottom:0}
+.math-text-paragraph:has(>.math-block:only-child){margin:.25em 0 .85em}
+.math-text-paragraph .math-block{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:.3em 0 .45em;text-align:center;white-space:normal}
+.math-text-paragraph .math-block .katex-display{margin:.2em 0;text-align:center}
+.math-text-paragraph .math-inline{display:inline-block;max-width:100%;vertical-align:baseline;white-space:normal}
+.math-text-paragraph .statement-line{display:block;margin:.35em 0;padding-left:.2em}
+.solution-content .math-text-content,.solve-preview .math-text-content,.solve-live-preview .math-text-content,.ai-grade-result .math-text-content,.solve-ai-output .math-text-content{gap:.15em}
+.solution-content .math-text-paragraph{font-size:15px;line-height:2;margin-bottom:.95em}
+.solution-content .math-text-paragraph .math-block{text-align:left}
+.solution-content .math-text-paragraph .math-block .katex-display{text-align:left}
+.solve-preview .math-text-paragraph,.solve-live-preview .math-text-paragraph{line-height:1.9}
+.math-text-content .katex{font-size:1.06em}
+@media(max-width:600px){
+ .solution-content .math-text-paragraph{font-size:14.5px;line-height:1.95;margin-bottom:.85em}
+ .math-text-paragraph .math-block{padding:.25em 0 .4em}
+ .math-text-paragraph .math-block .katex{font-size:1em}
+}
