@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";\nimport { getQuestionFilterRows } from "@/lib/public-data-cache";
 import MathText from "@/components/math-text";
 
 type Question = {
@@ -52,7 +52,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const results=(data??[]) as Question[];
   const filteredCount=count??0;
   const pageCount=Math.max(1,Math.ceil(filteredCount/pageSize)), page=requestedPage;
-  const filterData=filterRows.data??[];
+  const filterData=filterRows??[];
   const provinces=unique(filterData.map(x=>x.province)), years=unique(filterData.map(x=>x.school_year));
   const topics=unique(filterData.map(x=>x.topic)), types=unique(filterData.map(x=>x.problem_type));
   const examIds=[...new Set(results.map(x=>x.source_exam_id).filter((v):v is string=>!!v))];

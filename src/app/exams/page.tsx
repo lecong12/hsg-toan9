@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";\nimport { getExamFilterRows } from "@/lib/public-data-cache";
 import MathText from "@/components/math-text";
 import ClearExamFilters from "@/components/clear-exam-filters";
 
@@ -44,7 +44,7 @@ export default async function ExamsPage({searchParams}:{searchParams:Promise<{
   const exams=(data??[]) as Exam[];
   const filteredCount=count??0;
   const pageCount=Math.max(1,Math.ceil(filteredCount/pageSize)),page=requestedPage;
-  const filterData=filterRows.data??[];
+  const filterData=filterRows??[];
   const provinces=unique(filterData.map(x=>x.province)),years=unique(filterData.map(x=>x.school_year));
   const levels=unique(filterData.map(x=>x.exam_level)),kinds=unique(filterData.map(x=>x.exam_type));
   const verifications=unique(filterData.map(x=>x.verification_status));

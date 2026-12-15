@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getHomeStats } from "@/lib/public-data-cache";
 
 export default async function Home() {
   const supabase = await createSupabaseServerClient();

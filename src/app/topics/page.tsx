@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getTopicRows } from "@/lib/public-data-cache";
 import MathText from "@/components/math-text";
 
 type Topic = {
