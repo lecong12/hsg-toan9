@@ -161,7 +161,7 @@ main{width:min(1180px,calc(100% - 48px));margin:0 auto;padding:48px 0 76px}
 .pagination{display:flex;justify-content:center;align-items:center;gap:22px;margin:28px 0;color:var(--muted);font-size:12px}
 .pagination a{padding:8px 13px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--green);font-weight:700}
 @media(max-width:900px){.question-filter,.exam-filter-advanced{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.question-filter,.exam-filter-advanced{grid-template-columns:1fr}.filter-keywords,.filter-actions{grid-column:auto}.filter-actions{flex-wrap:wrap}.result-toolbar{align-items:flex-start;flex-direction:column}}
+@media(max-width:520px){.question-filter{grid-template-columns:repeat(2,minmax(0,1fr))}.question-filter .filter-keywords,.question-filter .filter-actions{grid-column:1/-1}.question-filter .filter-actions{flex-wrap:wrap}.exam-filter-advanced{grid-template-columns:1fr}.exam-filter-advanced .filter-keywords,.exam-filter-advanced .filter-actions{grid-column:auto}.result-toolbar{align-items:flex-start;flex-direction:column}}
 
 /* Compact, grouped question result cards */
 .result-card-compact{padding:15px 18px;border-radius:12px;box-shadow:0 2px 8px rgba(16,42,67,.025)}
