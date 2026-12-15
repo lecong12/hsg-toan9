@@ -517,3 +517,70 @@ html {
 }
 
 .nav-links .nav-account{display:inline-block;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+
+
+/* Readability pass: use a Vietnamese-optimized sans font for problem and solution prose.
+   KaTeX keeps its own dedicated math fonts for correctly shaped mathematical symbols. */
+.question-excerpt,
+.question-content,
+.statement-content,
+.question-rendered,
+.solution-content,
+.solution-item,
+.exam-card,
+.exam-card h2,
+.result-card .normalized-detail,
+.practice-question,
+.solve-question-content,
+.practice-grade-row,
+.ai-grade-result,
+.ai-grade-result p,
+.ai-grade-result li {
+  font-family: var(--font-ui);
+  letter-spacing: 0;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+.question-excerpt,
+.question-content,
+.statement-content,
+.question-rendered,
+.solution-content,
+.solution-item,
+.practice-question,
+.solve-question-content {
+  font-size: 15px;
+  line-height: 1.9;
+}
+.question-rendered .katex,
+.question-excerpt .katex,
+.question-content .katex,
+.statement-content .katex,
+.solution-content .katex,
+.solution-item .katex,
+.math-inline,
+.math-block {
+  font-family: KaTeX_Main, "Times New Roman", serif;
+}
+.exam-card h2 {
+  font-size: 16px;
+  line-height: 1.65;
+  font-weight: 700;
+}
+.solution-item {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+@media (max-width: 600px) {
+  .question-excerpt,
+  .question-content,
+  .statement-content,
+  .question-rendered,
+  .solution-content,
+  .solution-item,
+  .practice-question,
+  .solve-question-content {
+    font-size: 14.5px;
+    line-height: 1.9;
+  }
+}
