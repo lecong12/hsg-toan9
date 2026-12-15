@@ -106,23 +106,20 @@ export async function POST(request: NextRequest) {
     .order("version", { ascending: false }).limit(1).maybeSingle();
 
   if (rubricError) return NextResponse.json({ error: "Không thể tải barem chấm điểm." }, { status: 503 });
-  if (!rubric) return NextResponse.json({
-    error: "Bài này chưa có barem chấm điểm được duyệt. Hệ thống chưa tự đặt thang điểm để tránh chấm thiếu căn cứ.",
-    code: "RUBRIC_NOT_PUBLISHED"
-  }, { status: 409 });
-
-  const criteria = Array.isArray(rubric.criteria) ? rubric.criteria as RubricCriterion[] : [];
+  const hasPublishedRubric = !!rubric;
+  const criteria = Array.isArray(rubric?.criteria) ? rubric.criteria as RubricCriterion[] : [];
   const normalizedCriteria = criteria.map((item, index) => ({
     id: String(item.id ?? "criterion_" + (index + 1)),
     name: String(item.name ?? item.title ?? "Ý " + (index + 1)),
     description: String(item.description ?? ""),
     max_points: Number(item.max_points ?? item.points ?? item.weight ?? 0)
   }));
-  if (!normalizedCriteria.length || normalizedCriteria.some(item => !Number.isFinite(item.max_points) || item.max_points <= 0)) {
+  if (hasPublishedRubric && (!normalizedCriteria.length || normalizedCriteria.some(item => !Number.isFinite(item.max_points) || item.max_points <= 0))) {
     return NextResponse.json({ error: "Barem của bài chưa đúng cấu trúc (mỗi tiêu chí cần có id, tên và điểm tối đa)." }, { status: 409 });
   }
+  const rubricMaxScore = hasPublishedRubric ? Number(rubric.max_score) : 10;
   const rubricTotal = normalizedCriteria.reduce((sum, item) => sum + item.max_points, 0);
-  if (Math.abs(rubricTotal - Number(rubric.max_score)) > 0.001) {
+  if (hasPublishedRubric && Math.abs(rubricTotal - rubricMaxScore) > 0.001) {
     return NextResponse.json({ error: "Tổng điểm các tiêu chí trong barem không khớp thang điểm của bài. Cần hiệu chỉnh barem trước khi chấm." }, { status: 409 });
   }
 
@@ -172,22 +169,28 @@ export async function POST(request: NextRequest) {
     const grade = gradeSchema.parse(JSON.parse(outputText));
 
     const pointsById = new Map(normalizedCriteria.map(item => [item.id, item.max_points]));
-    if (grade.criteria.length !== normalizedCriteria.length ||
-      grade.criteria.some(item => !pointsById.has(item.criterion_id) ||
-        Math.abs(item.max_points - (pointsById.get(item.criterion_id) ?? -1)) > 0.001 ||
-        item.points_awarded < 0 || item.points_awarded > item.max_points)) {
-      return NextResponse.json({ error: "Kết quả AI không khớp cấu trúc barem. Chưa lưu điểm; vui lòng chấm lại hoặc nhờ giáo viên xem xét." }, { status: 502 });
+    const invalidCriterion = grade.criteria.some(item =>
+      item.points_awarded < 0 || item.points_awarded > item.max_points ||
+      (hasPublishedRubric && (!pointsById.has(item.criterion_id) ||
+        Math.abs(item.max_points - (pointsById.get(item.criterion_id) ?? -1)) > 0.001))
+    );
+    if (invalidCriterion || (hasPublishedRubric && grade.criteria.length !== normalizedCriteria.length) ||
+      (!hasPublishedRubric && (grade.criteria.length < 2 || grade.criteria.length > 8 ||
+        new Set(grade.criteria.map(item => item.criterion_id)).size !== grade.criteria.length ||
+        Math.abs(grade.criteria.reduce((sum, item) => sum + item.max_points, 0) - 10) > 0.001))) {
+      return NextResponse.json({ error: "Kết quả AI không khớp cấu trúc thang điểm. Chưa lưu điểm; vui lòng chấm lại hoặc nhờ giáo viên xem xét." }, { status: 502 });
     }
     const computedScore = grade.criteria.reduce((sum, item) => sum + item.points_awarded, 0);
     if (Math.abs(computedScore - grade.score) > 0.02 ||
-      Math.abs(grade.max_score - Number(rubric.max_score)) > 0.001 ||
+      Math.abs(grade.max_score - rubricMaxScore) > 0.001 ||
       grade.confidence < 0 || grade.confidence > 1) {
       return NextResponse.json({ error: "Kết quả AI không vượt qua bước kiểm tra tổng điểm. Chưa lưu điểm." }, { status: 502 });
     }
 
     const storedCriteria = {
-      rubric_id: rubric.id,
-      rubric_version: rubric.version,
+      rubric_id: rubric?.id ?? null,
+      rubric_version: rubric?.version ?? null,
+      rubric_source: hasPublishedRubric ? "PUBLISHED_TEACHER_RUBRIC" : "AI_GENERATED_PROVISIONAL",
       criteria: grade.criteria,
       step_comments: grade.step_comments,
       strengths: grade.strengths,
@@ -200,8 +203,8 @@ export async function POST(request: NextRequest) {
       grading_type: "AI",
       status: "SUGGESTED",
       score: computedScore,
-      max_score: Number(rubric.max_score),
-      confidence: grade.confidence,
+      max_score: rubricMaxScore,
+      confidence: hasPublishedRubric ? grade.confidence : Math.min(grade.confidence, 0.65),
       feedback: grade.overall_feedback,
       criteria: storedCriteria
     }).select("id,score,max_score,confidence,feedback,criteria,status,created_at").single();
