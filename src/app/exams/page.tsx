@@ -21,18 +21,20 @@ export default async function ExamsPage({searchParams}:{searchParams:Promise<{
   const level=p.level??"",kind=p.kind??"",verification=p.verification??"";
   const requestedPage=Math.max(1,Number.parseInt(p.page??"1",10)||1),pageSize=24;
   const supabase=await createSupabaseServerClient();
-  const {data,error}=await supabase.from("exams")
+  // Khởi chạy đồng thời danh sách đề và các danh mục lọc để tránh waterfall truy vấn.
+  const examsPromise=supabase.from("exams")
     .select("id,business_code,title,school_year,province,exam_level,organizer,exam_type,duration,verification_status,publication_status,document:documents(file_url,original_filename),source:sources(url)")
     .order("school_year",{ascending:false}).order("province",{ascending:true}).range(0,1999);
-  const all=(data??[]) as Exam[];
-  // Danh mục bộ lọc được lấy độc lập để luôn đầy đủ, không bị ảnh hưởng bởi từ khóa.
-  const [provinceRows,yearRows,levelRows,kindRows,verificationRows]=await Promise.all([
+  const [examsResult,provinceRows,yearRows,levelRows,kindRows,verificationRows]=await Promise.all([
+    examsPromise,
     supabase.from("exams").select("province").not("province","is",null).order("province").range(0,1999),
     supabase.from("exams").select("school_year").not("school_year","is",null).order("school_year").range(0,1999),
     supabase.from("exams").select("exam_level").not("exam_level","is",null).order("exam_level").range(0,1999),
     supabase.from("exams").select("exam_type").not("exam_type","is",null).order("exam_type").range(0,1999),
     supabase.from("exams").select("verification_status").not("verification_status","is",null).order("verification_status").range(0,1999)
   ]);
+  const {data,error}=examsResult;
+  const all=(data??[]) as Exam[];
   const provinces=unique((provinceRows.data??[]).map(x=>x.province)),years=unique((yearRows.data??[]).map(x=>x.school_year));
   const levels=unique((levelRows.data??[]).map(x=>x.exam_level)),kinds=unique((kindRows.data??[]).map(x=>x.exam_type));
   const verifications=unique((verificationRows.data??[]).map(x=>x.verification_status));
