@@ -890,3 +890,29 @@ input,select,textarea,button{
   .nav-links{gap:clamp(14px,1.25vw,20px);font-size:13px}
   .nav-wrap{gap:clamp(20px,2vw,30px)}
 }
+
+/* Search: remove decorative transition panels and put the question bank first. */
+.search-page-direct{padding-top:10px}
+.direct-search-tools{margin:0 0 16px;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+.direct-search-tools .question-filter{display:grid;grid-template-columns:minmax(230px,2.2fr) repeat(4,minmax(125px,1fr)) auto;gap:9px;align-items:end}
+.direct-search-tools .filter-keywords{grid-column:auto}
+.direct-search-tools .filter-field>span{font-size:10px;color:var(--muted);font-weight:600}
+.direct-search-tools .search-input{min-height:40px;padding:9px 11px;border-radius:8px;background:var(--soft);border-color:var(--line);font-size:12px}
+.direct-search-tools .filter-actions{grid-column:auto;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.direct-search-tools .filter-actions .search-submit{min-height:40px;padding:0 15px;border-radius:8px;font-size:12px}
+.direct-search-tools .filter-reset{min-height:40px;padding:0 4px;font-size:11px}
+.search-page-direct .result-toolbar{margin-top:4px}
+.search-page-direct .result-toolbar .result-summary{margin:8px 0 12px}
+.search-page-direct .results-list{gap:9px}
+@media(max-width:1100px){
+ .direct-search-tools .question-filter{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .direct-search-tools .filter-keywords{grid-column:1/-1}
+ .direct-search-tools .filter-actions{grid-column:1/-1}
+}
+@media(max-width:620px){
+ .search-page-direct{padding-top:4px}
+ .direct-search-tools .question-filter{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .direct-search-tools .filter-keywords,.direct-search-tools .filter-actions{grid-column:1/-1}
+ .direct-search-tools .filter-actions{flex-wrap:wrap}
+ .search-page-direct .result-toolbar{gap:2px}
+}
