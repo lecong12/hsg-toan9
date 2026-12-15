@@ -397,3 +397,8 @@ body{background:var(--canvas);color:var(--ink);transition:background-color .2s,c
  .hero-compact .hero-row{align-items:flex-start;flex-direction:column;gap:12px}
  .hero-compact h1{font-size:23px}
 }
+
+
+/* Direct source PDF is the primary action in exam and question search results. */
+.exam-document-link-primary{display:flex;width:max-content;max-width:100%;margin:10px 0 12px;padding:8px 12px;border-color:rgba(93,210,174,.42);background:rgba(42,174,137,.12);color:#63d6b0;font-size:12px}
+.exam-document-link-primary:hover{background:rgba(42,174,137,.2);border-color:rgba(93,210,174,.7);color:#8be6c8}
