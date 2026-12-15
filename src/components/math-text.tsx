@@ -36,7 +36,7 @@ export default function MathText({ content }: { content: string | null | undefin
   if (!content) return null;
   let key = 0;
   const nextKey = () => key++;
-  const normalized = content.replace(/\r\n?/g, "\n").trim();
+  const normalized = content.replace(/\r\n?/g, "\n").replace(/(?:^|\n)[ \t]*\.[ \t]*(?=\n|$)/g, "\n").trim();
   // Separate genuine paragraphs and numbered/bulleted solution steps, while
   // preserving the original wording and all math source.
   const blocks = normalized.split(/\n[ \t]*\n+|(?=^\s*(?:(?:Bước\s*)?\d+[.)]|[-•]\s+))/gim).filter((block) => block.trim());
