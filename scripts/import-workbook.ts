@@ -11,6 +11,7 @@ if(!file) throw new Error("Thiếu --file <workbook.xlsx>.");
 const commit=flag("--commit");
 const wb=XLSX.read(readFileSync(file),{type:"buffer",cellDates:true});
 const sheets=["DeThi","BaiToan","BoDe","PhuongPhap","ChuyenDe","Nguon","NhatKy","DanhMuc"];
+if(!wb.SheetNames.includes("DoiChieuGopCau")) throw new Error("Thiếu sheet DoiChieuGopCau để đối chiếu mã bài cũ – mới.");
 const missing=sheets.filter(s=>!wb.SheetNames.includes(s));
 if(missing.length) throw new Error("Thiếu sheet: "+missing.join(", "));
 const rows=(s:string):Row[]=>XLSX.utils.sheet_to_json<Row>(wb.Sheets[s],{defval:null,raw:false});
@@ -36,6 +37,21 @@ const codes=(s:string,k:string)=>new Set(data[s].map(r=>str(r[k])).filter(Boolea
 const exam=codes("DeThi","MaDe"),src=codes("Nguon","MaNguon"),method=codes("PhuongPhap","MaPP"),topic=codes("ChuyenDe","MaCD"),set=codes("BoDe","MaBoDe");
 data.BaiToan.forEach((r,i)=>{for(const [f,valid] of [["MaDeNguon",exam]] as const){const v=str(r[f]);if(v&&!valid.has(v))errors.push(`BaiToan dòng ${i+2}: ${f} không tồn tại: ${v}`);}for(const [f,valid] of [["MaPP",method],["MaCD",topic],["MaBoDe",set]] as const){for(const code of split(r[f]))if(!valid.has(code))errors.push(`BaiToan dòng ${i+2}: ${f} không tồn tại: ${code}`);}});
 data.DeThi.forEach((r,i)=>{const v=str(r.MaNguon);if(v&&!src.has(v))errors.push(`DeThi dòng ${i+2}: MaNguon không tồn tại: ${v}`);});
+
+const mergeRows=rows("DoiChieuGopCau");
+const oldToNew=new Map<string,string>();
+mergeRows.forEach((r,i)=>{
+  const oldCode=str(r.MaBaiCu),newCode=str(r.MaBaiGiuLai);
+  if(!oldCode||!newCode){errors.push(`DoiChieuGopCau dòng ${i+2}: thiếu MaBaiCu hoặc MaBaiGiuLai`);return;}
+  const previous=oldToNew.get(oldCode);
+  if(previous&&previous!==newCode)errors.push(`DoiChieuGopCau dòng ${i+2}: mã ${oldCode} ánh xạ không thống nhất (${previous}/${newCode})`);
+  else oldToNew.set(oldCode,newCode);
+});
+const retainedQuestionCodes=codes("BaiToan","MaBai");
+for(const [oldCode,newCode] of oldToNew){
+  if(!retainedQuestionCodes.has(newCode))errors.push(`DoiChieuGopCau: mã giữ lại không có trong BaiToan: ${oldCode} -> ${newCode}`);
+}
+
 const questionCodes=codes("BaiToan","MaBai");
 data.BoDe.forEach((r,i)=>{for(const code of split(r.BaiToanUngDung)){if(!questionCodes.has(code))errors.push(`BoDe dòng ${i+2}: BaiToanUngDung không tồn tại: ${code}`);}});
 data.PhuongPhap.forEach((r,i)=>{for(const code of split(r.MaChuyenDeLienQuan)){if(!topic.has(code))errors.push(`PhuongPhap dòng ${i+2}: MaChuyenDeLienQuan không tồn tại: ${code}`);}});
@@ -77,6 +93,45 @@ const setIds=new Map((await must(db.from("question_sets").select("id,business_co
 const questionRows=data.BaiToan.map(r=>({business_code:str(r.MaBai),original_statement:str(r.DeBaiNguyenGoc)??"",normalized_statement:str(r.DeBaiChuanHoa),source_exam_id:examIds.get(str(r.MaDeNguon)??"")??null,question_number:str(r.CauSo),school_year:str(r.NamHoc),province:str(r.TinhThanh),topic:str(r.ChuDe),problem_type:str(r.DangToan),difficulty:str(r.DoKho),workbook_method:str(r.PhuongPhap),workbook_set:str(r.BoDe),verification_status:str(r.TrangThaiKiemChung),source_description:str(r.Nguon),notes:str(r.GhiChu),digitization_status:str(r.TrangThaiSoHoa),solution_document:str(r.TaiLieuLoiGiai),raw_data:r}));
 await upsert("questions",questionRows);
 const questionIds=new Map((await must(db.from("questions").select("id,business_code"))??[]).map((r:IdRow)=>[r.business_code,r.id]));
+
+// Chuyển dữ liệu phụ thuộc từ mã câu cũ sang mã câu giữ lại.
+// Không xóa bản ghi questions cũ; chỉ chuyển FK sau khi liên kết đích đã được upsert thành công.
+async function moveQuestionLinks(table:string,oldId:string,newId:string,parentKey:string,conflict:string){
+  const oldRows=(await must(db.from(table).select("*").eq("question_id",oldId))??[]) as Row[];
+  if(!oldRows.length)return 0;
+  const targetRows=(await must(db.from(table).select("*").eq("question_id",newId))??[]) as Row[];
+  const targetByParent=new Map(targetRows.map(r=>[String(r[parentKey]),r]));
+  const payload=oldRows.map(r=>{
+    const existing=targetByParent.get(String(r[parentKey]));
+    const next:Row={...r,question_id:newId};
+    if("position" in r && existing && existing.position!==null && existing.position!==undefined)next.position=existing.position;
+    return next;
+  });
+  for(let i=0;i<payload.length;i+=100)await must(db.from(table).upsert(payload.slice(i,i+100),{onConflict:conflict}));
+  await must(db.from(table).delete().eq("question_id",oldId));
+  return oldRows.length;
+}
+let remappedOldQuestionCount=0;
+let remappedSolutionCount=0;
+const remapSummary={solutions:0,exam_questions:0,question_topics:0,question_methods:0,question_set_questions:0};
+for(const [oldCode,newCode] of oldToNew){
+  if(oldCode===newCode)continue;
+  const oldId=questionIds.get(oldCode),newId=questionIds.get(newCode);
+  if(!newId)throw new Error(`Không tìm thấy mã bài đích trong Supabase sau upsert: ${oldCode} -> ${newCode}`);
+  if(!oldId)continue; // Mã cũ chưa từng được nhập; không có dữ liệu lịch sử cần chuyển.
+  remappedOldQuestionCount++;
+  const {count:solutionCount,error:solutionCountError}=await db.from("solutions").select("id",{count:"exact",head:true}).eq("question_id",oldId);
+  if(solutionCountError)throw solutionCountError;
+  const solutionUpdate=await db.from("solutions").update({question_id:newId}).eq("question_id",oldId);
+  if(solutionUpdate.error)throw solutionUpdate.error;
+  remapSummary.solutions+=solutionCount??0;
+  remapSummary.exam_questions+=await moveQuestionLinks("exam_questions",oldId,newId,"exam_id","exam_id,question_id");
+  remapSummary.question_topics+=await moveQuestionLinks("question_topics",oldId,newId,"topic_id","question_id,topic_id");
+  remapSummary.question_methods+=await moveQuestionLinks("question_methods",oldId,newId,"method_id","question_id,method_id");
+  remapSummary.question_set_questions+=await moveQuestionLinks("question_set_questions",oldId,newId,"question_set_id","question_set_id,question_id");
+}
+remappedSolutionCount=remapSummary.solutions;
+
 // Giữ nguyên các liên kết hiện có; chỉ upsert các liên kết đã chuẩn hóa để tránh mất dữ liệu nếu import lỗi giữa chừng.
 const solutionRows=data.BaiToan.filter(r=>str(r.LoiGiai)).map(r=>({question_id:questionIds.get(str(r.MaBai)??""),origin:"WORKBOOK",content:str(r.LoiGiai),verification_status:str(r.TrangThaiKiemChung),source_description:str(r.Nguon),is_preferred:true})).filter(r=>r.question_id);
 for(let i=0;i<solutionRows.length;i+=100)await must(db.from("solutions").upsert(solutionRows.slice(i,i+100),{onConflict:"question_id,origin,content"}));
@@ -97,7 +152,7 @@ for(let i=0;i<logRows.length;i+=200)await must(db.from("import_records").insert(
 await must(db.from("import_jobs").update({status:"IMPORTED",finished_at:new Date().toISOString()}).eq("id",job.id));
 const count=async(table:string)=>{const {count,error}=await db.from(table).select("*",{count:"exact",head:true});if(error)throw error;return count??0;};
 const actual={sources:await count("sources"),documents:await count("documents"),exams:await count("exams"),topics:await count("topics"),methods:await count("methods"),question_sets:await count("question_sets"),questions:await count("questions"),solutions:await count("solutions"),workbook_logs:await count("workbook_logs"),dictionary_values:await count("dictionary_values")};
-console.log(JSON.stringify({status:"IMPORTED",workbookCounts:counts,expectedSolutions:solutionRows.length,expectedQuestions:data.BaiToan.length,actualCounts:actual,importJobId:job.id},null,2));
+console.log(JSON.stringify({status:"IMPORTED",workbookCounts:counts,expectedSolutions:solutionRows.length,expectedQuestions:data.BaiToan.length,mergeMapRows:mergeRows.length,nonSelfMappings:[...oldToNew].filter(([a,b])=>a!==b).length,remappedOldQuestionCount,remappedSolutionCount,remapSummary,actualCounts:actual,importJobId:job.id},null,2));
 } catch (error) {
   const message = error instanceof Error ? error.message : JSON.stringify(error) ?? String(error);
   try {
