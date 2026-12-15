@@ -33,6 +33,7 @@ export default async function Home() {
         <Link className="feature-card" href="/practice"><span className="feature-icon" aria-hidden="true">✎</span><h3>Phòng luyện giải</h3><p>Giải bài trực tiếp, lưu lời giải, nộp bài và nhận hỗ trợ từ trợ lý AI.</p><span className="feature-arrow">Bắt đầu luyện giải →</span></Link>
         <Link className="feature-card" href="/topics"><span className="feature-icon" aria-hidden="true">◇</span><h3>Chuyên đề kiến thức</h3><p>Học theo từng chuyên đề, nắm phạm vi kiến thức, nền tảng và các dạng toán trọng tâm.</p><span className="feature-arrow">Khám phá chuyên đề →</span></Link>
         <Link className="feature-card" href="/methods"><span className="feature-icon" aria-hidden="true">∑</span><h3>Phương pháp giải toán</h3><p>Tra cứu các phương pháp, kỹ thuật và hướng tiếp cận để giải bài toán nâng cao.</p><span className="feature-arrow">Khám phá phương pháp →</span></Link>
+        <Link className="feature-card" href="/solutions"><span className="feature-icon" aria-hidden="true">✓</span><h3>Thư viện lời giải</h3><p>Tham khảo lời giải đã lưu, xem trạng thái kiểm chứng và đối chiếu các cách lập luận.</p><span className="feature-arrow">Xem lời giải mẫu →</span></Link>
       </div>
     </section>
 
