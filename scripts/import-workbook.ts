@@ -59,7 +59,7 @@ if(!url||!key)throw new Error("Thiếu NEXT_PUBLIC_SUPABASE_URL hoặc SUPABASE_
 const db=createClient(url,key,{auth:{persistSession:false}});
 type IdRow = { id: string; business_code: string };
 const must=async<T>(p:PromiseLike<{data:T|null,error:unknown}>)=>{const {data,error}=await p;if(error)throw error;return data;};
-const upsert=async(table:string,records:Row[],conflict="business_code")=>{for(let i=0;i<records.length;i+=100)await must(db.from(table).upsert(records.slice(i,i+100),{onConflict:conflict}));};
+const upsert=async(table:string,records:Row[],conflict="business_code")=>{const cols=conflict.split(",").map(x=>x.trim());const seen=new Set<string>();for(const record of records){const key=JSON.stringify(cols.map(col=>record[col]??null));if(seen.has(key))throw new Error(`Dữ liệu trùng khóa upsert tại bảng ${table}: ${key}`);seen.add(key);}for(let i=0;i<records.length;i+=100)await must(db.from(table).upsert(records.slice(i,i+100),{onConflict:conflict}));};
 async function importWorkbook() {
 const job=await must<{id:string}>(db.from("import_jobs").insert({filename:file,status:"VALIDATING",row_counts:counts}).select("id").single());
 if(!job)throw new Error("Không tạo được import job.");
@@ -101,9 +101,12 @@ const questionMethodLinks=data.BaiToan.flatMap(r=>split(r.MaPP).map(code=>({ques
 for(let i=0;i<questionMethodLinks.length;i+=100)await must(db.from("question_methods").upsert(questionMethodLinks.slice(i,i+100),{onConflict:"question_id,method_id"}));
 const setLinks=[...data.BoDe.flatMap(r=>split(r.BaiToanUngDung).map(code=>({question_set_id:setIds.get(str(r.MaBoDe)??""),question_id:questionIds.get(code)}))),...data.BaiToan.flatMap(r=>split(r.MaBoDe).map(code=>({question_set_id:setIds.get(code),question_id:questionIds.get(str(r.MaBai)??"")})))].filter((r,i,all)=>r.question_set_id&&r.question_id&&all.findIndex(x=>x.question_set_id===r.question_set_id&&x.question_id===r.question_id)===i);
 for(let i=0;i<setLinks.length;i+=100)await must(db.from("question_set_questions").upsert(setLinks.slice(i,i+100),{onConflict:"question_set_id,question_id"}));
-const methodTopicLinks=[...data.PhuongPhap.flatMap(r=>split(r.MaChuyenDeLienQuan).map(code=>({method_id:methodIds.get(str(r.MaPP)??""),topic_id:topicIds.get(code)}))),...data.ChuyenDe.flatMap(r=>split(r.PhuongPhapTrongTam).map(code=>({method_id:methodIds.get(code),topic_id:topicIds.get(str(r.MaCD)??"")})))].filter(r=>r.method_id&&r.topic_id);
+const methodTopicCandidates=[...data.PhuongPhap.flatMap(r=>split(r.MaChuyenDeLienQuan).map(code=>({method_id:methodIds.get(str(r.MaPP)??""),topic_id:topicIds.get(code)}))),...data.ChuyenDe.flatMap(r=>split(r.PhuongPhapTrongTam).map(code=>({method_id:methodIds.get(code),topic_id:topicIds.get(str(r.MaCD)??"")})))].filter(r=>r.method_id&&r.topic_id);
+const methodTopicLinks=[...new Map(methodTopicCandidates.map(r=>[`${r.method_id}::${r.topic_id}`,r])).values()];
 for(let i=0;i<methodTopicLinks.length;i+=100)await must(db.from("method_topics").upsert(methodTopicLinks.slice(i,i+100),{onConflict:"method_id,topic_id"}));
-await must(db.from("dictionary_values").upsert(data.DanhMuc.map(r=>({category_type:str(r.LoaiDanhMuc),value:str(r.GiaTri),description:str(r.MoTa),raw_data:r})),{onConflict:"category_type,value"}));
+const dictionaryCandidates=data.DanhMuc.map(r=>({category_type:str(r.LoaiDanhMuc),value:str(r.GiaTri),description:str(r.MoTa),raw_data:r}));
+const dictionaryRows=[...new Map(dictionaryCandidates.map(r=>[`${r.category_type}::${r.value}`,r])).values()];
+await must(db.from("dictionary_values").upsert(dictionaryRows,{onConflict:"category_type,value"}));
 await must(db.from("workbook_logs").upsert(data.NhatKy.map((r,i)=>({row_key:`${str(r.MaLog)??"LOG"}-${i+2}`,business_code:str(r.MaLog),changed_on:dateOnly(r.NgayCapNhat),category:str(r.HangMuc),action:str(r.HanhDong),before_count:Number(r.SoBanGhiTruoc)||null,after_count:Number(r.SoBanGhiSau)||null,actor:str(r.NguoiThucHien),notes:str(r.GhiChu),related_file:str(r.TepLienQuan),post_check:str(r.KiemTraSauCapNhat),remaining_items:str(r.TonTaiConLai),raw_data:r})),{onConflict:"row_key"}));
 const logRows=sheets.flatMap(sheet=>data[sheet].map((r,i)=>({job_id:job.id,sheet_name:sheet,business_code:str(r.MaBai??r.MaDe??r.MaBoDe??r.MaPP??r.MaCD??r.MaNguon??r.MaLog??r.MaTaiLieu),row_number:sheet==="HuongDan"?i+1:i+2,outcome:"IMPORTED",details:r})));
 for(let i=0;i<logRows.length;i+=200)await must(db.from("import_records").insert(logRows.slice(i,i+200)));
