@@ -7,15 +7,15 @@ import ThemeToggle from "@/components/theme-toggle";
 import AccountNavAction from "@/components/account-nav-action";
 
 const links = [
-  { href: "/search", label: "Tra cứu bài toán" },
+  { href: "/search", label: "Tra cứu" },
   { href: "/exams", label: "Đề thi" },
-  { href: "/topics", label: "Chuyên đề kiến thức" },
-  { href: "/methods", label: "Phương pháp giải toán" },
-  { href: "/principles", label: "Nguyên lý toán học" },
-  { href: "/handbook", label: "Sổ tay kiến thức" },
-  { href: "/practice", label: "Phòng luyện tập" },
+  { href: "/topics", label: "Chuyên đề" },
+  { href: "/methods", label: "Phương pháp" },
+  { href: "/principles", label: "Nguyên lý" },
+  { href: "/handbook", label: "Sổ tay" },
+  { href: "/practice", label: "Luyện tập" },
   { href: "/solutions", label: "Lời giải" },
-  { href: "/practice/history", label: "Lịch sử luyện tập" },
+  { href: "/practice/history", label: "Lịch sử" },
 ];
 
 export default function MobileNavigation({ loggedIn = false }: { loggedIn?: boolean }) {
