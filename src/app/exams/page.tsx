@@ -71,6 +71,7 @@ export default async function ExamsPage({searchParams}:{searchParams:Promise<{
           {exam.exam_level&&<span>◇ {exam.exam_level}</span>}{exam.exam_type&&<span>{exam.exam_type}</span>}{exam.duration&&<span>◷ {exam.duration}</span>}</div>
         {exam.organizer&&<p className="exam-organizer">Đơn vị tổ chức: {exam.organizer}</p>}
         {exam.verification_status&&<p className="exam-verification">Tình trạng kiểm chứng: {exam.verification_status}</p>}
+        <div className="exam-card-actions"><Link className="solve-card-link" href={"/exams/"+exam.id}>Xem đề và làm bài →</Link></div>
 
       </article>)}</div>:<div className="empty-state"><strong>Không tìm thấy đề thi phù hợp</strong>Thử bỏ bớt điều kiện lọc hoặc thay đổi từ khóa.</div>}
     {pageCount>1&&<nav className="pagination" aria-label="Phân trang">{page>1&&<Link href={query(page-1)}>← Trước</Link>}<span>Trang {page} / {pageCount}</span>{page<pageCount&&<Link href={query(page+1)}>Tiếp →</Link>}</nav>}
