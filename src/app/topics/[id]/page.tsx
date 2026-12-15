@@ -12,7 +12,7 @@ type Topic = {
 type Question = {
   id: string; business_code: string; normalized_statement: string | null;
   original_statement: string | null; problem_type: string | null;
-  difficulty: string | null; verification_status: string;
+  verification_status: string;
   publication_status: string;
 };
 
@@ -29,7 +29,7 @@ export default async function TopicDetailPage({ params }: { params: Promise<{ id
   );
   const { data, error } = topic.domain
     ? await supabase.from("questions")
-        .select("id,business_code,normalized_statement,original_statement,problem_type,difficulty,verification_status,publication_status")
+        .select("id,business_code,normalized_statement,original_statement,problem_type,verification_status,publication_status")
         .eq("topic", topic.domain)
         .eq("verification_status", "ĐÃ GIẢI VÀ KIỂM TRA ĐỘC LẬP")
         .order("business_code", { ascending: true })
@@ -90,7 +90,7 @@ export default async function TopicDetailPage({ params }: { params: Promise<{ id
           <h2>{questions.length} bài đã giải và kiểm tra độc lập</h2>
           {error ? <p>Hiện chưa tải được danh sách bài tập. Em có thể mở Kho đề để tìm kiếm.</p> :
             questions.length ? <div className="topic-verified-list">{questions.map((question) => <article key={question.id}>
-              <div className="topic-verified-meta"><strong>{question.business_code}</strong><span>{question.difficulty || "Bài tập"}</span></div>
+              <div className="topic-verified-meta"><strong>{question.business_code}</strong><span>{question.problem_type || "Bài tập"}</span></div>
               <p><MathText content={question.normalized_statement || question.original_statement || "Chưa có nội dung đề."}/></p>
               <Link href={`/solve/${question.id}`}>Mở bài và luyện giải →</Link>
               {question.publication_status !== "PUBLISHED" && <small>Bản ghi tham khảo trong Kho đề; chưa phải đề công bố.</small>}
