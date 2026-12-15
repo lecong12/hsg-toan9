@@ -968,3 +968,9 @@ input,select,textarea,button{
   .mobile-menu-button{order:1}
   .mobile-navigation>.theme-toggle{order:2;margin-left:auto!important;flex:0 0 40px}
 }
+
+@media(max-width:760px){
+  .mobile-menu-backdrop{position:fixed;inset:0;z-index:999;background:rgba(3,10,17,.38);touch-action:pan-y}
+  .mobile-menu-panel{z-index:1000!important}
+  .mobile-navigation{touch-action:pan-y}
+}
