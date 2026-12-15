@@ -60,6 +60,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   });
   const pageCount=Math.max(1,Math.ceil(filtered.length/pageSize)), page=Math.min(requestedPage,pageCount);
   const results=filtered.slice((page-1)*pageSize,page*pageSize);
+  const examIds=[...new Set(results.map(x=>x.source_exam_id).filter((v):v is string=>!!v))];
+  const examPdfRows=examIds.length?await supabase.from("exams")
+    .select("id,document:documents(file_url)").in("id",examIds):{data:[]};
+  const pdfByExam=new Map((examPdfRows.data??[]).map((exam:any)=>[
+    exam.id,(exam.document??[]).map((doc:{file_url:string|null})=>doc.file_url)
+      .find((url:string|null):url is string=>!!url && /\\.pdf(?:[?#]|$)/i.test(url))??null
+  ]));
   const query=(next:number)=>{const params=new URLSearchParams();for(const [k,v] of Object.entries({q,province,year,topic,type,difficulty,verification,digitization}))if(v)params.set(k,v);params.set("page",String(next));return "/search?"+params.toString();};
   const select=(name:string,label:string,items:string[],value:string)=><label className="filter-field"><span>{label}</span><select className="search-input" name={name} defaultValue={value}><option value="">Tất cả</option>{items.map(v=><option key={v} value={v}>{v}</option>)}</select></label>;
   return <main>
@@ -103,7 +110,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               {x.source_description&&<p><strong>Nguồn:</strong> {x.source_description}</p>}
               {x.notes&&<p><strong>Ghi chú:</strong> {x.notes}</p>}
             </div></details>
-            {x.source_exam_id&&<Link className="exam-document-link" href={"/exams/"+x.source_exam_id}>Xem đề PDF gốc ↗</Link>}
+            {x.source_exam_id&&pdfByExam.get(x.source_exam_id)&&<a className="exam-document-link" href={pdfByExam.get(x.source_exam_id)!} target="_blank" rel="noopener noreferrer">Mở PDF gốc ↗</a>}
           </div>
         </div>
       </article>)}
