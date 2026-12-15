@@ -8,7 +8,6 @@ type Question = {
   difficulty: string | null; publication_status: string; source_exam_id: string | null;
   school_year: string | null; province: string | null; question_number: string | null;
   workbook_method: string | null; workbook_set: string | null;
-  verification_status: string | null; digitization_status: string | null;
   source_description: string | null; notes: string | null;
   solutions: { content: string; origin: string; verification_status: string | null; source_description: string | null; is_preferred: boolean }[];
 };
@@ -24,7 +23,7 @@ function formatStatement(statement: string) {
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{
   q?: string; province?: string; year?: string; topic?: string; type?: string;
-  difficulty?: string; verification?: string; digitization?: string; page?: string;
+  difficulty?: string; page?: string;
 }> }) {
   const p = await searchParams;
   const q=p.q?.trim()??"", province=p.province??"", year=p.year??"", topic=p.topic??"";
@@ -33,15 +32,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const supabase=await createSupabaseServerClient();
   // Khởi chạy đồng thời dữ liệu chính và các danh mục lọc để tránh waterfall truy vấn.
   let questionsQuery=supabase.from("questions")
-    .select("id,business_code,original_statement,normalized_statement,topic,problem_type,difficulty,publication_status,source_exam_id,school_year,province,question_number,workbook_method,workbook_set,verification_status,digitization_status,source_description,notes,solutions(content,origin,verification_status,source_description,is_preferred)",{count:"exact"});
+    .select("id,business_code,original_statement,normalized_statement,topic,problem_type,difficulty,publication_status,source_exam_id,school_year,province,question_number,workbook_method,workbook_set,source_description,notes,solutions(content,origin,verification_status,source_description,is_preferred)",{count:"exact"});
   // Áp dụng các bộ lọc cấu trúc ngay tại PostgreSQL, tránh tải dữ liệu không liên quan về máy chủ Next.js.
   if(province) questionsQuery=questionsQuery.eq("province",province);
   if(year) questionsQuery=questionsQuery.eq("school_year",year);
   if(topic) questionsQuery=questionsQuery.eq("topic",topic);
   if(type) questionsQuery=questionsQuery.eq("problem_type",type);
   if(difficulty) questionsQuery=questionsQuery.eq("difficulty",difficulty);
-  if(verification) questionsQuery=questionsQuery.eq("verification_status",verification);
-  if(digitization) questionsQuery=questionsQuery.eq("digitization_status",digitization);
   if(q) for(const term of norm(q).split(/\s+/).filter(Boolean)) {
     questionsQuery=questionsQuery.ilike("search_text", `%${term}%`);
   }
@@ -49,7 +46,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     questionsQuery.order("business_code",{ascending:true})
       .range((requestedPage-1)*pageSize,requestedPage*pageSize-1),
     supabase.from("questions")
-      .select("province,school_year,topic,problem_type,difficulty,verification_status,digitization_status")
+      .select("province,school_year,topic,problem_type,difficulty")
       .range(0,1999)
   ]);
   const {data,error,count}=questionsResult;
@@ -59,8 +56,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const filterData=filterRows.data??[];
   const provinces=unique(filterData.map(x=>x.province)), years=unique(filterData.map(x=>x.school_year));
   const topics=unique(filterData.map(x=>x.topic)), types=unique(filterData.map(x=>x.problem_type));
-  const difficulties=unique(filterData.map(x=>x.difficulty)), verifications=unique(filterData.map(x=>x.verification_status));
-  const digitizations=unique(filterData.map(x=>x.digitization_status));
+  const difficulties=unique(filterData.map(x=>x.difficulty));
   const examIds=[...new Set(results.map(x=>x.source_exam_id).filter((v):v is string=>!!v))];
   const examPdfRows=examIds.length?await supabase.from("exams")
     .select("id,document:documents(file_url),source:sources(url)").in("id",examIds):{data:[]};
@@ -74,7 +70,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       ...(Array.isArray(exam.source)?exam.source:exam.source?[exam.source]:[]).map(source=>source.url)
     ].find((url):url is string=>!!url && /\.pdf(?:[?#]|$)/i.test(url))??null
   ] as const));
-  const query=(next:number)=>{const params=new URLSearchParams();for(const [k,v] of Object.entries({q,province,year,topic,type,difficulty,verification,digitization}))if(v)params.set(k,v);params.set("page",String(next));return "/search?"+params.toString();};
+  const query=(next:number)=>{const params=new URLSearchParams();for(const [k,v] of Object.entries({q,province,year,topic,type,difficulty}))if(v)params.set(k,v);params.set("page",String(next));return "/search?"+params.toString();};
   const select=(name:string,label:string,items:string[],value:string)=><label className="filter-field"><span>{label}</span><select className="search-input" name={name} defaultValue={value}><option value="">Tất cả</option>{items.map(v=><option key={v} value={v}>{v}</option>)}</select></label>;
   return <main>
     <div className="page-intro"><p className="eyebrow">Ngân hàng tri thức · Tra cứu</p><h1>Tìm kiếm bài toán</h1>
@@ -88,8 +84,6 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         {select("topic","Chủ đề",topics,topic)}
         {select("type","Dạng toán",types,type)}
         {select("difficulty","Độ khó",difficulties,difficulty)}
-        {select("verification","Trạng thái kiểm chứng",verifications,verification)}
-        {select("digitization","Trạng thái số hóa",digitizations,digitization)}
         <div className="filter-actions"><button className="search-submit" type="submit">⌕ Tìm kiếm</button><Link className="filter-reset" href="/search" scroll={false}>Xóa bộ lọc</Link></div>
       </form>
     </section>
@@ -111,8 +105,6 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             {x.original_statement&&x.normalized_statement&&x.original_statement!==x.normalized_statement&&<details className="normalized-detail"><summary>Bản chuẩn hóa</summary><p><MathText content={x.normalized_statement} /></p></details>}
             {x.solutions?.length>0&&<details className="solution-detail"><summary>Lời giải ({x.solutions.length})</summary><div className="solution-list">{x.solutions.map((solution,i)=><section className="solution-item" key={i}><p className="solution-meta"><strong>{solution.origin}</strong>{solution.verification_status?` · ${solution.verification_status}`:""}{solution.is_preferred?" · Lời giải ưu tiên":""}</p><MathText content={solution.content}/>{solution.source_description&&<p className="muted">Nguồn: {solution.source_description}</p>}</section>)}</div></details>}\n            <details className="result-more"><summary>Thông tin chi tiết</summary><div className="result-more-content">
               {x.difficulty&&<p><strong>Độ khó:</strong> {x.difficulty}</p>}
-              {x.verification_status&&<p><strong>Kiểm chứng:</strong> {x.verification_status}</p>}
-              {x.digitization_status&&<p><strong>Số hóa:</strong> {x.digitization_status}</p>}
               {x.workbook_method&&<p><strong>Phương pháp:</strong> {x.workbook_method}</p>}
               {x.workbook_set&&<p><strong>Bộ đề:</strong> {x.workbook_set}</p>}
               {x.source_description&&<p><strong>Nguồn:</strong> {x.source_description}</p>}
