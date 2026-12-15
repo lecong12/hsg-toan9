@@ -42,7 +42,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   if(difficulty) questionsQuery=questionsQuery.eq("difficulty",difficulty);
   if(verification) questionsQuery=questionsQuery.eq("verification_status",verification);
   if(digitization) questionsQuery=questionsQuery.eq("digitization_status",digitization);
-  if(q) for(const term of norm(q).split(/\\s+/).filter(Boolean)) {
+  if(q) for(const term of norm(q).split(/\s+/).filter(Boolean)) {
     questionsQuery=questionsQuery.ilike("search_text", `%${term}%`);
   }
   const [questionsResult,filterRows]=await Promise.all([
