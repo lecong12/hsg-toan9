@@ -55,7 +55,7 @@ export default async function ExamsPage({searchParams}:{searchParams:Promise<{
       {select("level","Cấp thi",levels,level)}
       {select("kind","Loại kỳ thi",kinds,kind)}
       {select("verification","Trạng thái kiểm chứng",verifications,verification)}
-      <div className="filter-actions"><button className="search-submit" type="submit">Tìm đề thi</button><Link className="filter-reset" href="/exams">Xóa bộ lọc</Link></div>
+      <div className="filter-actions"><button className="search-submit" type="submit">Tìm đề thi</button><a className="filter-reset" href="/exams">Xóa bộ lọc</a></div>
     </form></section>
     <p className="result-summary">Tìm thấy <strong>{filtered.length}</strong> đề thi · Trang {page}/{pageCount}.</p>
     {error?<div className="empty-state"><strong>Chưa tải được danh sách đề thi</strong>Kiểm tra kết nối hoặc quyền đọc dữ liệu.</div>:
