@@ -65,7 +65,14 @@ export default async function ExamsPage({searchParams}:{searchParams:Promise<{
     <p className="result-summary">Tìm thấy <strong>{filteredCount}</strong> đề thi · Trang {page}/{pageCount}.</p>
     {error?<div className="empty-state"><strong>Chưa tải được danh sách đề thi</strong>Kiểm tra kết nối hoặc quyền đọc dữ liệu.</div>:
       exams.length?<div className="exam-grid">{exams.map(exam=><article className="exam-card" key={exam.id}>
-        <div className="exam-card-top"><span className="result-code">{exam.business_code}</span><span className={exam.publication_status==="PUBLISHED"?"status-published":"status-draft"}>{exam.publication_status==="PUBLISHED"?"Đã công bố":"Chưa kiểm chứng · Bản nhập"}</span></div>
+        <div className="exam-card-top"><span className="result-code">{exam.business_code}</span><div className="exam-status-group">
+          <span className={exam.verification_status?.trim().toLocaleUpperCase("vi").startsWith("ĐÃ KIỂM CHỨNG") || exam.verification_status?.trim().toLocaleUpperCase("vi")==="VERIFIED" ? "status-published" : "status-draft"}>
+            {exam.verification_status?.trim().toLocaleUpperCase("vi").startsWith("ĐÃ KIỂM CHỨNG") || exam.verification_status?.trim().toLocaleUpperCase("vi")==="VERIFIED" ? "Đã kiểm chứng" : "Chưa kiểm chứng"}
+          </span>
+          <span className={exam.publication_status==="PUBLISHED"?"status-published":"status-draft"}>
+            {exam.publication_status==="PUBLISHED"?"Đã công bố":"Bản nháp"}
+          </span>
+        </div></div>
         {getPdfUrl(exam)?<a className="exam-document-link exam-document-link-primary" href={getPdfUrl(exam)!} target="_blank" rel="noopener noreferrer">▤ Mở PDF đề thi gốc ↗</a>:<span className="exam-verification">Chưa có link PDF trực tiếp</span>}
         <h2><MathText content={exam.title} /></h2><div className="exam-meta">{exam.province&&<span>⌖ {exam.province}</span>}{exam.school_year&&<span>▦ Năm học {exam.school_year}</span>}
           {exam.exam_level&&<span>◇ {exam.exam_level}</span>}{exam.exam_type&&<span>{exam.exam_type}</span>}{exam.duration&&<span>◷ {exam.duration}</span>}</div>
