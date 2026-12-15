@@ -89,3 +89,12 @@
 @media(max-width:600px){.ai-grade-result{padding:13px}.ai-grade-score strong{font-size:26px}}
 
 .grade-rubric-note{margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--gold);border-radius:5px;background:var(--soft);color:var(--muted);font-size:11px;line-height:1.65}
+
+.practice-grade-details{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.practice-grade-details>summary,.practice-grade-details details>summary{cursor:pointer;color:var(--green);font-size:11px;font-weight:700}
+.practice-grade-source{margin:8px 0;color:var(--muted);font-size:11px}
+.practice-grade-row{margin-top:9px;padding:10px;border-radius:8px;background:var(--soft)}
+.practice-grade-row strong{font-size:11px;color:var(--ink)}
+.practice-grade-row p{margin:5px 0;font-size:11px;line-height:1.7;color:var(--ink)}
+.practice-grade-row small{font-size:10px;line-height:1.6;color:var(--muted)}
+.practice-grade-details details{margin-top:10px;padding:9px;border:1px solid var(--line);border-radius:8px}
