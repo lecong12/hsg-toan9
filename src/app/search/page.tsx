@@ -5,7 +5,7 @@ import MathText from "@/components/math-text";
 type Question = {
   id: string; business_code: string; original_statement: string | null;
   normalized_statement: string | null; topic: string | null; problem_type: string | null;
-  difficulty: string | null; publication_status: string; source_exam_id: string | null;
+  publication_status: string; source_exam_id: string | null;
   school_year: string | null; province: string | null; question_number: string | null;
   workbook_method: string | null; workbook_set: string | null;
   source_description: string | null; notes: string | null;
@@ -23,22 +23,21 @@ function formatStatement(statement: string) {
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{
   q?: string; province?: string; year?: string; topic?: string; type?: string;
-  difficulty?: string; page?: string;
+  page?: string;
 }> }) {
   const p = await searchParams;
   const q=p.q?.trim()??"", province=p.province??"", year=p.year??"", topic=p.topic??"";
-  const type=p.type??"", difficulty=p.difficulty??"";
+  const type=p.type??"";
   const requestedPage=Math.max(1,Number.parseInt(p.page??"1",10)||1), pageSize=30;
   const supabase=await createSupabaseServerClient();
   // Khởi chạy đồng thời dữ liệu chính và các danh mục lọc để tránh waterfall truy vấn.
   let questionsQuery=supabase.from("questions")
-    .select("id,business_code,original_statement,normalized_statement,topic,problem_type,difficulty,publication_status,source_exam_id,school_year,province,question_number,workbook_method,workbook_set,source_description,notes,solutions(content,origin,verification_status,source_description,is_preferred)",{count:"exact"});
+    .select("id,business_code,original_statement,normalized_statement,topic,problem_type,publication_status,source_exam_id,school_year,province,question_number,workbook_method,workbook_set,source_description,notes,solutions(content,origin,verification_status,source_description,is_preferred)",{count:"exact"});
   // Áp dụng các bộ lọc cấu trúc ngay tại PostgreSQL, tránh tải dữ liệu không liên quan về máy chủ Next.js.
   if(province) questionsQuery=questionsQuery.eq("province",province);
   if(year) questionsQuery=questionsQuery.eq("school_year",year);
   if(topic) questionsQuery=questionsQuery.eq("topic",topic);
   if(type) questionsQuery=questionsQuery.eq("problem_type",type);
-  if(difficulty) questionsQuery=questionsQuery.eq("difficulty",difficulty);
   if(q) for(const term of norm(q).split(/\s+/).filter(Boolean)) {
     questionsQuery=questionsQuery.ilike("search_text", `%${term}%`);
   }
@@ -46,7 +45,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     questionsQuery.order("business_code",{ascending:true})
       .range((requestedPage-1)*pageSize,requestedPage*pageSize-1),
     supabase.from("questions")
-      .select("province,school_year,topic,problem_type,difficulty")
+      .select("province,school_year,topic,problem_type")
       .range(0,1999)
   ]);
   const {data,error,count}=questionsResult;
@@ -56,7 +55,6 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const filterData=filterRows.data??[];
   const provinces=unique(filterData.map(x=>x.province)), years=unique(filterData.map(x=>x.school_year));
   const topics=unique(filterData.map(x=>x.topic)), types=unique(filterData.map(x=>x.problem_type));
-  const difficulties=unique(filterData.map(x=>x.difficulty));
   const examIds=[...new Set(results.map(x=>x.source_exam_id).filter((v):v is string=>!!v))];
   const examPdfRows=examIds.length?await supabase.from("exams")
     .select("id,document:documents(file_url),source:sources(url)").in("id",examIds):{data:[]};
@@ -70,7 +68,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       ...(Array.isArray(exam.source)?exam.source:exam.source?[exam.source]:[]).map(source=>source.url)
     ].find((url):url is string=>!!url && /\.pdf(?:[?#]|$)/i.test(url))??null
   ] as const));
-  const query=(next:number)=>{const params=new URLSearchParams();for(const [k,v] of Object.entries({q,province,year,topic,type,difficulty}))if(v)params.set(k,v);params.set("page",String(next));return "/search?"+params.toString();};
+  const query=(next:number)=>{const params=new URLSearchParams();for(const [k,v] of Object.entries({q,province,year,topic,type}))if(v)params.set(k,v);params.set("page",String(next));return "/search?"+params.toString();};
   const select=(name:string,label:string,items:string[],value:string)=><label className="filter-field"><span>{label}</span><select className="search-input" name={name} defaultValue={value}><option value="">Tất cả</option>{items.map(v=><option key={v} value={v}>{v}</option>)}</select></label>;
   return <main>
     <div className="page-intro"><p className="eyebrow">Ngân hàng tri thức · Tra cứu</p><h1>Tìm kiếm bài toán</h1>
@@ -83,7 +81,6 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         {select("year","Năm học",years,year)}
         {select("topic","Chủ đề",topics,topic)}
         {select("type","Dạng toán",types,type)}
-        {select("difficulty","Độ khó",difficulties,difficulty)}
         <div className="filter-actions"><button className="search-submit" type="submit">⌕ Tìm kiếm</button><Link className="filter-reset" href="/search" scroll={false}>Xóa bộ lọc</Link></div>
       </form>
     </section>
@@ -104,7 +101,6 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <div className="result-actions">
             {x.original_statement&&x.normalized_statement&&x.original_statement!==x.normalized_statement&&<details className="normalized-detail"><summary>Bản chuẩn hóa</summary><p><MathText content={x.normalized_statement} /></p></details>}
             {x.solutions?.length>0&&<details className="solution-detail"><summary>Lời giải ({x.solutions.length})</summary><div className="solution-list">{x.solutions.map((solution,i)=><section className="solution-item" key={i}><p className="solution-meta"><strong>{solution.origin}</strong>{solution.verification_status?` · ${solution.verification_status}`:""}{solution.is_preferred?" · Lời giải ưu tiên":""}</p><MathText content={solution.content}/>{solution.source_description&&<p className="muted">Nguồn: {solution.source_description}</p>}</section>)}</div></details>}\n            <details className="result-more"><summary>Thông tin chi tiết</summary><div className="result-more-content">
-              {x.difficulty&&<p><strong>Độ khó:</strong> {x.difficulty}</p>}
               {x.workbook_method&&<p><strong>Phương pháp:</strong> {x.workbook_method}</p>}
               {x.workbook_set&&<p><strong>Bộ đề:</strong> {x.workbook_set}</p>}
               {x.source_description&&<p><strong>Nguồn:</strong> {x.source_description}</p>}
