@@ -12,7 +12,6 @@ export default async function Home() {
           <div>
             <h1>Tra cứu và chinh phục Toán 9</h1>
           </div>
-          <Link className="button-primary" href="/search">Bắt đầu tra cứu <span aria-hidden="true">→</span></Link>
         </div>
       </div>
     </section>
