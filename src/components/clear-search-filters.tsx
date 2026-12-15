@@ -1,12 +1,9 @@
-"use client";
-
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function ClearSearchFilters() {
-  const router = useRouter();
   return (
-    <button className="filter-reset" type="button" onClick={() => router.replace("/search")}>
+    <Link className="filter-reset" href="/search">
       ↺ Xóa bộ lọc
-    </button>
+    </Link>
   );
 }

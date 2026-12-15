@@ -80,7 +80,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         {select("year","Năm học",years,year)}
         {select("topic","Chủ đề",topics,topic)}
         {select("type","Dạng toán",types,type)}
-        <div className="filter-actions"><button className="search-submit" type="submit">⌕ Tìm kiếm</button><a className="filter-reset" href="/search">Xóa bộ lọc</a></div>
+        <div className="filter-actions"><button className="search-submit" type="submit">⌕ Tìm kiếm</button><Link className="filter-reset" href="/search">↺ Xóa bộ lọc</Link></div>
       </form>
     </section>
     {error?<div className="empty-state"><strong>Không thể tải dữ liệu tìm kiếm</strong>Kiểm tra kết nối hoặc quyền đọc bảng questions trên Supabase.</div>:<>
