@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import MathText from "@/components/math-text";
 
 type Question = {
   id: string; business_code: string; original_statement: string | null;
@@ -18,7 +19,7 @@ const unique = (values: (string | null)[]) => [...new Set(values.filter((v): v i
 // Chỉ giữ các ngắt dòng có sẵn trong nguyên văn; không tự nhận diện a), b) trong biểu thức.
 function formatStatement(statement: string) {
   const parts = statement.replace(/\r\n?/g, "\n").split("\n");
-  return parts.map((part, index) => <span className="statement-line" key={index}>{part.trim()}</span>);
+  return parts.map((part, index) => <span className="statement-line" key={index}><MathText content={part.trim()} /></span>);
 }
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{
@@ -100,7 +101,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         </div>
         <div className="result-card-footer">
           <div className="result-actions">
-            {x.original_statement&&x.normalized_statement&&x.original_statement!==x.normalized_statement&&<details className="normalized-detail"><summary>Bản chuẩn hóa</summary><p>{x.normalized_statement}</p></details>}
+            {x.original_statement&&x.normalized_statement&&x.original_statement!==x.normalized_statement&&<details className="normalized-detail"><summary>Bản chuẩn hóa</summary><p><MathText content={x.normalized_statement} /></p></details>}
             <details className="result-more"><summary>Thông tin chi tiết</summary><div className="result-more-content">
               {x.difficulty&&<p><strong>Độ khó:</strong> {x.difficulty}</p>}
               {x.verification_status&&<p><strong>Kiểm chứng:</strong> {x.verification_status}</p>}

@@ -35,3 +35,18 @@ npm run import:workbook -- --file ./NganHang_HSG_Toan9_so_hoa_dot1.xlsx --commit
 - Không xóa dữ liệu cũ; upsert theo mã nghiệp vụ, có thể chạy lại.
 - Không suy đoán hoặc tự sửa nội dung Workbook.
 - Chạy dry-run và đối soát số lượng trước khi commit.
+
+
+## Công thức toán học và hiển thị trên website
+
+- Giữ nguyên văn bản đề gốc trong `DeBaiNguyenGoc`; không thay thế nội dung nguồn bằng LaTeX.
+- Trong `DeBaiChuanHoa`, giữ nguyên câu chữ tiếng Việt và đánh dấu rõ các đoạn công thức bằng delimiter:
+  - Công thức trong dòng: `\\( ... \\)`
+  - Công thức độc lập/nhiều dòng: `\\[ ... \\]`
+- Ví dụ phần dẫn chung: `Cho biểu thức \\(A=\\left(\\frac{\\sqrt{x}+2}{x+2\\sqrt{x}+1}-\\frac{\\sqrt{x}-2}{x-1}\\right)\\cdot\\frac{(x-1)^2}{2}\\), với \\(x\\geq0, x\\ne1\\).`
+- Ví dụ hệ phương trình: `\\[\\begin{cases}x^2-3y=2\\\\9y^2-8x=8\\end{cases}\\]`
+- Ý a), b), c), d) phải nằm trong cùng một dòng câu lớn; phần dẫn chung phải đứng trước các ý và không bị nhập vào ý a).
+- Không dùng dấu chấm phẩy để thay cho ngoặc hệ phương trình; không chuyển mọi dấu `/` thành phân số bằng quy tắc tự động.
+- Chỉ đưa công thức vào delimiter sau khi đã đối chiếu PDF/ảnh gốc. Nếu phạm vi tử/mẫu, căn thức, số mũ hoặc ký hiệu chưa rõ, đánh dấu cần xác minh.
+- Website dùng component `MathText` và KaTeX để render delimiter inline/block. Không dùng HTML/LaTeX thô chưa được kiểm soát.
+- Importer tiếp tục lưu nguyên hàng Workbook trong `raw_data`; không tự chuyển đổi hoặc viết lại câu chữ khi nhập.

@@ -359,3 +359,12 @@ body{background:var(--canvas);color:var(--ink);transition:background-color .2s,c
 :root[data-theme="dark"] .result-primary-meta span+span:before{
   background:#71869b;
 }
+
+/* Mathematical typography: inline and display equations rendered by KaTeX. */
+.math-inline{display:inline-block;vertical-align:baseline;max-width:100%}
+.math-block{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:.35rem 0;text-align:center}
+.math-block .katex-display{margin:.35em 0;text-align:center}
+.math-render-fallback{font-family:ui-monospace,monospace;white-space:pre-wrap;color:inherit}
+.question-excerpt .statement-line{display:block;margin:.18rem 0}
+.question-excerpt .math-block{margin:.35rem 0}
+.normalized-detail .math-block{margin:.5rem 0}
