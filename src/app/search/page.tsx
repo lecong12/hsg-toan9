@@ -32,9 +32,17 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const requestedPage=Math.max(1,Number.parseInt(p.page??"1",10)||1), pageSize=30;
   const supabase=await createSupabaseServerClient();
   // Khởi chạy đồng thời dữ liệu chính và các danh mục lọc để tránh waterfall truy vấn.
-  const questionsPromise=supabase.from("questions")
-    .select("id,business_code,original_statement,normalized_statement,topic,problem_type,difficulty,publication_status,source_exam_id,school_year,province,question_number,workbook_method,workbook_set,verification_status,digitization_status,source_description,notes,solutions(content,origin,verification_status,source_description,is_preferred)")
-    .order("business_code",{ascending:true}).range(0,1999);
+  let questionsQuery=supabase.from("questions")
+    .select("id,business_code,original_statement,normalized_statement,topic,problem_type,difficulty,publication_status,source_exam_id,school_year,province,question_number,workbook_method,workbook_set,verification_status,digitization_status,source_description,notes,solutions(content,origin,verification_status,source_description,is_preferred)");
+  // Áp dụng các bộ lọc cấu trúc ngay tại PostgreSQL, tránh tải dữ liệu không liên quan về máy chủ Next.js.
+  if(province) questionsQuery=questionsQuery.eq("province",province);
+  if(year) questionsQuery=questionsQuery.eq("school_year",year);
+  if(topic) questionsQuery=questionsQuery.eq("topic",topic);
+  if(type) questionsQuery=questionsQuery.eq("problem_type",type);
+  if(difficulty) questionsQuery=questionsQuery.eq("difficulty",difficulty);
+  if(verification) questionsQuery=questionsQuery.eq("verification_status",verification);
+  if(digitization) questionsQuery=questionsQuery.eq("digitization_status",digitization);
+  const questionsPromise=questionsQuery.order("business_code",{ascending:true}).range(0,1999);
   const [questionsResult,filterRows]=await Promise.all([
     questionsPromise,
     supabase.from("questions")
