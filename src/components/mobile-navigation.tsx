@@ -10,10 +10,9 @@ const links = [
   { href: "/exams", label: "Đề thi" },
   { href: "/topics", label: "Chuyên đề" },
   { href: "/practice", label: "Lịch sử luyện tập" },
-  { href: "/auth", label: "Đăng nhập / tài khoản" },
 ];
 
-export default function MobileNavigation() {
+export default function MobileNavigation({ accountName = "Tài khoản" }: { accountName?: string }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -30,6 +29,7 @@ export default function MobileNavigation() {
       {open && (
         <nav className="mobile-menu-panel" id="mobile-site-menu" aria-label="Điều hướng trên điện thoại">
           <Link href="/" aria-current={pathname === "/" ? "page" : undefined} onClick={() => setOpen(false)}>Trang chủ</Link>
+          <Link href="/auth" aria-current={pathname === "/auth" ? "page" : undefined} onClick={() => setOpen(false)}>{accountName}</Link>
           {links.map((link) => (
             <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined} onClick={() => setOpen(false)}>{link.label}</Link>
           ))}
