@@ -10,8 +10,11 @@ const file=value("--file");
 if(!file) throw new Error("Thiếu --file <workbook.xlsx>.");
 const commit=flag("--commit");
 const wb=XLSX.read(readFileSync(file),{type:"buffer",cellDates:true});
+// Chỉ các sheet nghiệp vụ dưới đây được nhập vào Supabase.
+// RaSoat, RaSoatChiTiet và CanDoiChieuCauTruc chỉ phục vụ kiểm tra Workbook.
+// DoiChieuGopCau chỉ được đọc làm bảng ánh xạ mã câu cũ – mới, tuyệt đối không nhập thành bảng dữ liệu.
 const sheets=["DeThi","BaiToan","BoDe","PhuongPhap","ChuyenDe","Nguon","NhatKy","DanhMuc"];
-if(!wb.SheetNames.includes("DoiChieuGopCau")) throw new Error("Thiếu sheet DoiChieuGopCau để đối chiếu mã bài cũ – mới.");
+if(!wb.SheetNames.includes("DoiChieuGopCau")) throw new Error("Thiếu sheet hỗ trợ DoiChieuGopCau để đối chiếu mã bài cũ – mới.");
 const missing=sheets.filter(s=>!wb.SheetNames.includes(s));
 if(missing.length) throw new Error("Thiếu sheet: "+missing.join(", "));
 const rows=(s:string):Row[]=>XLSX.utils.sheet_to_json<Row>(wb.Sheets[s],{defval:null,raw:false});
