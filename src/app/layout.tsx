@@ -3,6 +3,7 @@ import Link from "next/link";
 import "./globals.css";
 import "katex/dist/katex.min.css";
 import ThemeToggle from "@/components/theme-toggle";
+import MobileNavigation from "@/components/mobile-navigation";
 
 export const metadata: Metadata = {
   title: "HSG Toán 9 | Ngân hàng tri thức",
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <Link className="nav-cta" href="/search">Khám phá ngân hàng <span aria-hidden="true">↗</span></Link>
         </nav>
       </div>
+      <MobileNavigation />
     </header>
     {children}
     <footer className="site-footer">
