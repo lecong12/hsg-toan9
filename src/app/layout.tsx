@@ -5,6 +5,7 @@ import "./learning.css";
 import "katex/dist/katex.min.css";
 import ThemeToggle from "@/components/theme-toggle";
 import MobileNavigation from "@/components/mobile-navigation";
+import AccountNavAction from "@/components/account-nav-action";
 import GlobalBackButton from "@/components/global-back-button";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -16,13 +17,6 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const accountName = user
-    ? (typeof user.user_metadata?.display_name === "string" && user.user_metadata.display_name.trim())
-      || (typeof user.user_metadata?.full_name === "string" && user.user_metadata.full_name.trim())
-      || (typeof user.user_metadata?.name === "string" && user.user_metadata.name.trim())
-      || user.email?.split("@")[0]
-      || "Tài khoản"
-    : "Tài khoản";
   return <html lang="vi" suppressHydrationWarning>
     <head>
       <script dangerouslySetInnerHTML={{__html: `(function(){try{var t=localStorage.getItem("hsg-theme");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"dark";}catch(e){document.documentElement.dataset.theme="dark";}})();`}} />
@@ -42,10 +36,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <Link href="/methods">Phương pháp</Link>
           <Link href="/solutions">Lời giải mẫu</Link>
           <Link href="/practice">Luyện tập</Link>
-          <Link className="nav-account" href="/auth" title={user?.email ?? "Tài khoản"}>{accountName}</Link>
+          <AccountNavAction loggedIn={Boolean(user)} />
           <ThemeToggle />
         </nav>
-        <MobileNavigation accountName={accountName} />
+        <MobileNavigation loggedIn={Boolean(user)} />
       </div>
     </header>
     <GlobalBackButton />
