@@ -21,10 +21,10 @@ const split=(v:unknown)=>String(v??"").split(/[;；,，]/).map(x=>x.trim()).filt
 const directPdfUrl=(row:Row):string|null=>{
   const candidates=[str(row.NguonURL),str(row.GhiChu)].filter(Boolean) as string[];
   for(const candidate of candidates){
-    const matches=candidate.match(/https?:\\/\\/[^\\s"'<>|]+/g)??[];
+    const matches=candidate.match(/https?:\/\/[^\s"'<>|]+/g)??[];
     for(const raw of matches){
       const clean=raw.replace(/[),.;]+$/,"");
-      if(/\\.pdf(?:[?#][^\\s]*)?$/i.test(clean))return clean;
+      if(/\.pdf(?:[?#][^\s]*)?$/i.test(clean))return clean;
     }
   }
   return null;
