@@ -15,12 +15,9 @@ const norm = (value: unknown) => String(value ?? "").toLocaleLowerCase("vi")
 const unique = (values: (string | null)[]) => [...new Set(values.filter((v): v is string => !!v?.trim()))]
   .sort((a,b)=>a.localeCompare(b,"vi"));
 
-// Tách các ý/câu lớn để đề dài không bị dồn thành một khối chữ.
+// Chỉ giữ các ngắt dòng có sẵn trong nguyên văn; không tự nhận diện a), b) trong biểu thức.
 function formatStatement(statement: string) {
-  const parts = statement
-    .replace(/\s+(?=\(\d+\)\s*)/g, "\n")
-    .replace(/\s+(?=[a-h]\)\s+)/g, "\n")
-    .split("\n");
+  const parts = statement.replace(/\r\n?/g, "\n").split("\n");
   return parts.map((part, index) => <span className="statement-line" key={index}>{part.trim()}</span>);
 }
 
