@@ -35,7 +35,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         </Link>
         <nav className="nav-links" aria-label="Điều hướng chính">
           <Link href="/">Trang chủ</Link>
-          <Link href="/search">Kho đề</Link>
+          <Link href="/search">Tra cứu</Link>
           <Link href="/exams">Đề thi</Link>
           <Link href="/topics">Chuyên đề</Link>
           <Link href="/methods">Phương pháp</Link>
@@ -43,7 +43,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <Link href="/practice">Luyện tập</Link>
           <Link className="nav-account" href="/auth" title={user?.email ?? "Tài khoản"}>{accountName}</Link>
           <ThemeToggle />
-          <Link className="nav-cta" href="/search">Khám phá <span aria-hidden="true">↗</span></Link>
         </nav>
         <MobileNavigation accountName={accountName} />
       </div>
