@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Literata:wght@500;600;700&family=STIX+Two+Math&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@400;500;600;700&family=STIX+Two+Math&display=swap');
 
 :root{--ink:#15253b;--muted:#65758b;--navy:#102a43;--navy-2:#183d5d;--green:#087f66;--green-2:#0e9b7b;--mint:#e7f5f0;--line:#e3eaf0;--surface:#fff;--canvas:#f4f7fa;--gold:#d6a84b;--shadow:0 16px 40px rgba(16,42,67,.08)}
 *{box-sizing:border-box}
@@ -194,8 +194,8 @@ main{width:min(1180px,calc(100% - 48px));margin:0 auto;padding:48px 0 76px}
 
 /* Typography system: Vietnamese UI, editorial headings, mathematical notation */
 :root{
-  --font-ui:"Be Vietnam Pro","Segoe UI",Arial,sans-serif;
-  --font-heading:"Literata",Georgia,serif;
+  --font-ui:"Inter","Segoe UI",Arial,sans-serif;
+  --font-heading:"Lora",Georgia,serif;
   --font-math:"STIX Two Math","Cambria Math","Times New Roman",serif;
 }
 body{font-family:var(--font-ui);font-size:15px;line-height:1.7;font-weight:400;letter-spacing:-.008em;font-kerning:normal;text-rendering:optimizeLegibility}
@@ -682,3 +682,75 @@ html {
 .result-more-content strong{
   font-weight:600;
 }
+
+/* Refined typography pass: lighter UI, calm headings, readable Vietnamese prose. */
+:root{
+  --font-ui:"Inter","Segoe UI",Arial,sans-serif;
+  --font-heading:"Lora",Georgia,serif;
+  --font-math:"STIX Two Math","Cambria Math","Times New Roman",serif;
+}
+body{
+  font-family:var(--font-ui);
+  font-size:15px;
+  font-weight:400;
+  letter-spacing:-.012em;
+  line-height:1.72;
+  font-optical-sizing:auto;
+}
+h1,h2,h3,h4,.hero h1,.section-heading h2,.page-intro h1{
+  font-family:var(--font-heading);
+  font-weight:500;
+  letter-spacing:-.018em;
+  line-height:1.32;
+}
+.nav-links,.mobile-menu-panel a,.button-primary,.nav-cta,.button-light,
+.search-submit,.feature-arrow,.back-link,.account-google-primary{
+  font-family:var(--font-ui);
+  font-weight:600;
+  letter-spacing:-.01em;
+}
+.feature-card h3,.topic-card h2,.exam-card h2,.practice-entry-card h2{
+  font-family:var(--font-heading);
+  font-weight:500;
+  letter-spacing:-.012em;
+  line-height:1.4;
+}
+.feature-card p,.topic-card p,.exam-card p,.result-card p,
+.result-more-content,.account-auth-description,.page-intro p,
+.section-desc,.practice-entry-card p{
+  font-family:var(--font-ui);
+  font-size:14px;
+  font-weight:400;
+  letter-spacing:0;
+  line-height:1.8;
+}
+.result-card-compact .question-excerpt,.question-excerpt{
+  font-family:var(--font-ui);
+  font-size:15px;
+  font-weight:400;
+  letter-spacing:0;
+  line-height:1.85;
+}
+.solution-content,.solve-question-content,.practice-question,
+.math-text-paragraph{
+  font-family:var(--font-ui);
+  font-weight:400;
+  letter-spacing:0;
+  line-height:1.9;
+}
+.solution-content .katex,.solve-question-content .katex,
+.practice-question .katex,.math-text-content .katex,
+.math-block .katex{
+  font-family:var(--font-math),serif;
+}
+input,select,textarea,button{
+  font-family:var(--font-ui);
+}
+@media(max-width:600px){
+  body{font-size:14.5px;line-height:1.7}
+  .feature-card p,.topic-card p,.exam-card p,.result-card p,
+  .result-more-content,.account-auth-description,.page-intro p,
+  .section-desc,.practice-entry-card p{font-size:13.5px;line-height:1.75}
+  .result-card-compact .question-excerpt,.question-excerpt{font-size:14.5px;line-height:1.8}
+}
+
