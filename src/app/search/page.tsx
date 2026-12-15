@@ -84,7 +84,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         {select("difficulty","Độ khó",difficulties,difficulty)}
         {select("verification","Trạng thái kiểm chứng",verifications,verification)}
         {select("digitization","Trạng thái số hóa",digitizations,digitization)}
-        <div className="filter-actions"><button className="search-submit" type="submit">⌕ Tìm kiếm</button><a className="filter-reset" href="/search">Xóa bộ lọc</a></div>
+        <div className="filter-actions"><button className="search-submit" type="submit">⌕ Tìm kiếm</button><Link className="filter-reset" href="/search" scroll={false}>Xóa bộ lọc</Link></div>
       </form>
     </section>
     {error?<div className="empty-state"><strong>Không thể tải dữ liệu tìm kiếm</strong>Kiểm tra kết nối hoặc quyền đọc bảng questions trên Supabase.</div>:<>
