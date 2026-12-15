@@ -66,15 +66,29 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     {error?<div className="empty-state"><strong>Không thể tải dữ liệu tìm kiếm</strong>Kiểm tra kết nối hoặc quyền đọc bảng questions trên Supabase.</div>:<>
       <div className="result-toolbar"><p className="result-summary">Tìm thấy <strong>{filtered.length}</strong> bài toán · Trang {page}/{pageCount} · Mỗi trang {pageSize} kết quả.</p>
         <span className="muted">Tìm kiếm không phân biệt dấu tiếng Việt</span></div>
-      <div className="results-list">{results.map(x=><article className="result-card" key={x.id}>
-        <div className="result-topline"><span className="result-code">{x.business_code}{x.question_number?" · Câu "+x.question_number:""}</span>
-          <span className={x.publication_status==="PUBLISHED"?"status-published":"status-draft"}>{x.publication_status==="PUBLISHED"?"Đã công bố":"Bản ghi tham khảo"}</span></div>
+      <div className="results-list">{results.map((x,index)=><article className="result-card result-card-compact" key={x.id}>
+        <div className="result-topline">
+          <div className="result-identity"><span className="result-index">{(page-1)*pageSize+index+1}</span><span className="result-code">{x.business_code}{x.question_number?" · Câu "+x.question_number:""}</span></div>
+          <span className={x.publication_status==="PUBLISHED"?"status-published":"status-draft"}>{x.publication_status==="PUBLISHED"?"Đã công bố":"Bản ghi tham khảo"}</span>
+        </div>
         <p className="question-excerpt">{x.original_statement||x.normalized_statement||"Chưa có nguyên văn đề."}</p>
-        {x.original_statement&&x.normalized_statement&&x.original_statement!==x.normalized_statement&&<details className="normalized-detail"><summary>Xem bản chuẩn hóa để tra cứu</summary><p>{x.normalized_statement}</p></details>}
-        <div className="result-meta">{x.province&&<span>{x.province}</span>}{x.school_year&&<span>Năm học {x.school_year}</span>}
-          {x.topic&&<span>{x.topic}</span>}{x.problem_type&&<span>{x.problem_type}</span>}{x.difficulty&&<span>{x.difficulty}</span>}
-          {x.verification_status&&<span>{x.verification_status}</span>}{x.digitization_status&&<span>{x.digitization_status}</span>}</div>
-        {x.source_exam_id&&<Link className="exam-document-link" href={"/exams/"+x.source_exam_id}>▤ Xem nguyên văn đề trong PDF gốc ↗</Link>}
+        <div className="result-primary-meta">
+          {[x.province,x.school_year&&"Năm học "+x.school_year,x.topic,x.problem_type].filter(Boolean).map((v,i)=><span key={i}>{v}</span>)}
+        </div>
+        <div className="result-card-footer">
+          <div className="result-secondary-meta">{x.difficulty&&<span>Độ khó: {x.difficulty}</span>}{x.verification_status&&<span>Kiểm chứng: {x.verification_status}</span>}</div>
+          <div className="result-actions">
+            {x.original_statement&&x.normalized_statement&&x.original_statement!==x.normalized_statement&&<details className="normalized-detail"><summary>Bản chuẩn hóa</summary><p>{x.normalized_statement}</p></details>}
+            <details className="result-more"><summary>Thông tin khác</summary><div className="result-more-content">
+              {x.digitization_status&&<p><strong>Số hóa:</strong> {x.digitization_status}</p>}
+              {x.workbook_method&&<p><strong>Phương pháp:</strong> {x.workbook_method}</p>}
+              {x.workbook_set&&<p><strong>Bộ đề:</strong> {x.workbook_set}</p>}
+              {x.source_description&&<p><strong>Nguồn:</strong> {x.source_description}</p>}
+              {x.notes&&<p><strong>Ghi chú:</strong> {x.notes}</p>}
+            </div></details>
+            {x.source_exam_id&&<Link className="exam-document-link" href={"/exams/"+x.source_exam_id}>Xem đề PDF gốc ↗</Link>}
+          </div>
+        </div>
       </article>)}
       {results.length===0&&<div className="empty-state"><strong>Không tìm thấy bài toán phù hợp</strong>Thử bỏ bớt bộ lọc, đổi từ khóa hoặc nhập các từ khóa ngắn hơn.</div>}</div>
       {pageCount>1&&<nav className="pagination" aria-label="Phân trang">{page>1&&<Link href={query(page-1)}>← Trước</Link>}<span>Trang {page} / {pageCount}</span>{page<pageCount&&<Link href={query(page+1)}>Tiếp →</Link>}</nav>}
