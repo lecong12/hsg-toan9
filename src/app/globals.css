@@ -960,3 +960,11 @@ input,select,textarea,button{
   .nav-wrap{width:calc(100% - 24px)!important}
   .mobile-navigation{gap:7px}
 }
+
+/* Mobile controls: keep navigation actions together on the left; theme switch at far right. */
+@media(max-width:760px){
+  .mobile-navigation{display:flex!important;width:100%;justify-content:flex-start!important;align-items:center;gap:9px}
+  .mobile-home-button{order:0}
+  .mobile-menu-button{order:1}
+  .mobile-navigation>.theme-toggle{order:2;margin-left:auto!important;flex:0 0 40px}
+}
