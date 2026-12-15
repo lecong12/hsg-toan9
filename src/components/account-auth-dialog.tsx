@@ -32,7 +32,9 @@ export default function AccountAuthDialog({ onClose }: { onClose: () => void }) 
       if (event.key === "Escape") onClose();
     }
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    if (!mounted) return null;
+
+  return createPortal(() => window.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
   async function signInGoogle() {
@@ -79,5 +81,5 @@ export default function AccountAuthDialog({ onClose }: { onClose: () => void }) 
         <p className="auth-note">Bạn có thể tiếp tục xem Kho đề mà không cần đăng nhập.</p>
       </section>
     </div>
-  );
+  ), document.body);
 }
