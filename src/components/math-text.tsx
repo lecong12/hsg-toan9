@@ -34,12 +34,11 @@ export default function MathText({ content }: { content: string | null | undefin
   const nodes: ReactNode[] = [];
   let last = 0;
   let index = 0;
-  let match: RegExpExecArray | null;
-  EXPLICIT_MATH.lastIndex = 0;
-  while ((match = EXPLICIT_MATH.exec(content)) !== null) {
-    if (match.index > last) nodes.push(...renderPlainWithAutoMath(content.slice(last, match.index), () => index++));
+  for (const match of content.matchAll(EXPLICIT_MATH)) {
+    const start = match.index ?? 0;
+    if (start > last) nodes.push(...renderPlainWithAutoMath(content.slice(last, start), () => index++));
     nodes.push(renderMath(match[1] ?? match[2], match[1] !== undefined, index++));
-    last = EXPLICIT_MATH.lastIndex;
+    last = start + match[0].length;
   }
   if (last < content.length) nodes.push(...renderPlainWithAutoMath(content.slice(last), () => index++));
   return <>{nodes}</>;
@@ -48,12 +47,10 @@ export default function MathText({ content }: { content: string | null | undefin
 function renderPlainWithAutoMath(text: string, nextKey: () => number): ReactNode[] {
   const nodes: ReactNode[] = [];
   let last = 0;
-  let match: RegExpExecArray | null;
-  MATH_RUN.lastIndex = 0;
-  while ((match = MATH_RUN.exec(text)) !== null) {
+  for (const match of text.matchAll(MATH_RUN)) {
     const candidate = match[0].trim();
     if (!/[=<>≤≥≠≈+*/√×÷·^]/.test(candidate) || !/[A-Za-z0-9]/.test(candidate)) continue;
-    const start = match.index + match[0].indexOf(candidate);
+    const start = (match.index ?? 0) + match[0].indexOf(candidate);
     const end = start + candidate.length;
     if (start > last) nodes.push(<span key={nextKey()} className="math-text-plain">{text.slice(last, start)}</span>);
     nodes.push(renderMath(convertUnicodeMath(candidate), false, nextKey()));
