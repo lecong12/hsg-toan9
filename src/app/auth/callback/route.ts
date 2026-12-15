@@ -6,18 +6,13 @@ function safeNext(value: string | null) {
 }
 
 function getPublicOrigin(request: NextRequest) {
-  // Render may expose its internal localhost:10000 URL to the Next.js route.
-  // Always use the public production origin for OAuth callback redirects.
   const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (configuredOrigin) {
     try {
       const parsed = new URL(configuredOrigin);
-      const isLocalHost = ["localhost", "127.0.0.1", "0.0.0.0"].includes(parsed.hostname);
-      if (!isLocalHost && (parsed.protocol === "https:" || process.env.NODE_ENV !== "production")) {
-        return parsed.origin;
-      }
+      if (!["localhost", "127.0.0.1", "0.0.0.0"].includes(parsed.hostname)) return parsed.origin;
     } catch {
-      // Ignore an invalid public URL and use the production fallback below.
+      // Ignore invalid configuration and use the production fallback.
     }
   }
   if (process.env.NODE_ENV === "production") return "https://hsg-toan9.onrender.com";
@@ -29,11 +24,29 @@ export async function GET(request: NextRequest) {
   const next = safeNext(request.nextUrl.searchParams.get("next"));
   const publicOrigin = getPublicOrigin(request);
 
-  if (code) {
-    const supabase = await createSupabaseServerClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(new URL(next, publicOrigin));
+  if (!code) {
+    console.error("[auth/callback] Missing OAuth authorization code");
+    return NextResponse.redirect(new URL("/auth?oauth_error=missing_code", publicOrigin));
   }
 
-  return NextResponse.redirect(new URL("/auth?verification=failed", publicOrigin));
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+
+    if (error) {
+      // Log the provider/PKCE error on the server, without exposing tokens to the browser.
+      console.error("[auth/callback] Code exchange failed:", error.message);
+      return NextResponse.redirect(new URL("/auth?oauth_error=exchange_failed", publicOrigin));
+    }
+
+    if (!data.user || !data.session) {
+      console.error("[auth/callback] Code exchange returned no user/session");
+      return NextResponse.redirect(new URL("/auth?oauth_error=no_session", publicOrigin));
+    }
+
+    return NextResponse.redirect(new URL(next, publicOrigin));
+  } catch (error) {
+    console.error("[auth/callback] Unexpected callback error:", error);
+    return NextResponse.redirect(new URL("/auth?oauth_error=callback_failed", publicOrigin));
+  }
 }
