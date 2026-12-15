@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import AuthForm from "@/components/auth-form";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+
+const subscribeToMount = () => () => {};
 
 function publicOrigin() {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
@@ -23,9 +25,7 @@ export default function AccountAuthDialog({ onClose }: { onClose: () => void }) 
   const [emailMode, setEmailMode] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
+  const mounted = useSyncExternalStore(subscribeToMount, () => true, () => false);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
