@@ -139,7 +139,7 @@ export default async function PrinciplesPage() {
             const statement = question.normalized_statement || question.original_statement || "Chưa có nội dung đề.";
             return <li key={question.id}>
               <div className="principle-question-meta"><strong>{question.business_code}</strong><span>{question.publication_status === "PUBLISHED" ? "Đã công bố" : "Bản ghi tham khảo"}</span></div>
-              <p className="principle-question-statement"><MathText content={statement.length > 240 ? statement.slice(0,237) + "…" : statement}/></p>
+              <p className="principle-question-statement"><MathText content={statement}/></p>
               <p className="principle-question-reason">{reason}</p>
               <Link className="solve-card-link" href={`/solve/${question.id}`}>Mở bài và luyện giải →</Link>
             </li>;
