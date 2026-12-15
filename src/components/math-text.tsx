@@ -45,6 +45,7 @@ export default function MathText({ content }: { content: string | null | undefin
     const boundaryStart = marker.index ?? 0;
     const labelStart = boundaryStart + marker[1].length;
     if (boundaryStart > cursor) nodes.push(...renderMathSegments(content.slice(cursor, boundaryStart), nextKey));
+    if (marker[1]) nodes.push(<span key={nextKey()} className="math-text-plain">{marker[1]}</span>);
     const end = i + 1 < markers.length ? (markers[i + 1].index ?? content.length) : content.length;
     nodes.push(<div key={nextKey()} className="statement-line">{renderMathSegments(content.slice(labelStart, end).trim(), nextKey)}</div>);
     cursor = end;
