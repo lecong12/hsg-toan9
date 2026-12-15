@@ -1,6 +1,10 @@
 import * as XLSX from "xlsx";
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
+import { loadEnvConfig } from "@next/env";
+
+// Nạp .env.local/.env khi chạy importer trực tiếp bằng tsx, không qua lệnh Next.js.
+loadEnvConfig(process.cwd());
 
 type Row = Record<string, unknown>;
 const args = process.argv.slice(2);
