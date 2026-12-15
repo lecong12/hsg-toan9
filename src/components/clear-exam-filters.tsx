@@ -1,13 +1,11 @@
 "use client";
 
+import Link from "next/link";
+
 export default function ClearExamFilters() {
   return (
-    <button
-      className="filter-reset"
-      type="button"
-      onClick={() => window.location.assign("/exams")}
-    >
+    <Link className="filter-reset" href="/exams" scroll={false}>
       Xóa bộ lọc
-    </button>
+    </Link>
   );
 }
