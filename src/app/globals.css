@@ -660,3 +660,25 @@ html {
 @media(prefers-reduced-motion:reduce){
   .feature-icon,.feature-card{transition:none}
 }
+
+
+/* Softer, more readable typography for explanatory text and summaries. */
+.result-card p,
+.question-excerpt,
+.topic-card p,
+.feature-card p,
+.exam-card p,
+.result-more-content{
+  font-family:var(--font-ui);
+  font-weight:400;
+  letter-spacing:0;
+  line-height:1.75;
+}
+.result-card p strong,
+.question-excerpt strong,
+.topic-card p strong,
+.feature-card p strong,
+.exam-card p strong,
+.result-more-content strong{
+  font-weight:600;
+}
