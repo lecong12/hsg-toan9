@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import AuthForm from "@/components/auth-form";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -22,6 +23,9 @@ export default function AccountAuthDialog({ onClose }: { onClose: () => void }) 
   const [emailMode, setEmailMode] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -39,7 +43,10 @@ export default function AccountAuthDialog({ onClose }: { onClose: () => void }) 
       const next = pathname && pathname.startsWith("/") ? pathname : "/";
       const { error: authError } = await createSupabaseBrowserClient().auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: publicOrigin() + "/auth/callback?next=" + encodeURIComponent(next) }
+        options: {
+          redirectTo: publicOrigin() + "/auth/callback?next=" + encodeURIComponent(next),
+          queryParams: { prompt: "select_account" }
+        }
       });
       if (authError) throw authError;
     } catch (caught) {
