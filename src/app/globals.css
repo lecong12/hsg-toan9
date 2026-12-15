@@ -39,6 +39,20 @@ main{width:min(1180px,calc(100% - 48px));margin:0 auto;padding:24px 0 56px}
 .section-heading h2{font-family:Literata,Georgia,serif;font-size:27px;letter-spacing:-.025em;color:var(--navy);margin:0}
 .section-desc{font-size:13px;color:var(--muted);margin:7px 0 0}
 .feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
+
+/* Balance seven homepage feature cards: center the final row of three */
+@media(min-width:1001px){
+  .feature-grid{grid-template-columns:repeat(12,minmax(0,1fr))}
+  .feature-grid>.feature-card{grid-column:span 3}
+  .feature-grid>.feature-card:nth-child(5){grid-column:2 / span 3}
+  .feature-grid>.feature-card:nth-child(6){grid-column:5 / span 3}
+  .feature-grid>.feature-card:nth-child(7){grid-column:8 / span 3}
+}
+@media(max-width:1000px){
+  .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .feature-grid>.feature-card{grid-column:auto}
+}
+
 .feature-card{background:white;border:1px solid var(--line);border-radius:16px;padding:24px;min-height:190px;transition:transform .2s,border-color .2s,box-shadow .2s}
 .feature-card:hover{transform:translateY(-3px);border-color:#b9d9cf;box-shadow:var(--shadow)}
 .feature-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:13px;background:#edf6f4;color:var(--green);font-size:21px;margin-bottom:17px}
