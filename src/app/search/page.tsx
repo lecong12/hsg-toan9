@@ -9,7 +9,8 @@ type Question = {
   school_year: string | null; province: string | null; question_number: string | null;
   workbook_method: string | null; workbook_set: string | null;
   verification_status: string | null; digitization_status: string | null;
-  source_description: string | null; notes: string | null;\n  solutions: { content: string; origin: string; verification_status: string | null; source_description: string | null; is_preferred: boolean }[];
+  source_description: string | null; notes: string | null;
+  solutions: { content: string; origin: string; verification_status: string | null; source_description: string | null; is_preferred: boolean }[];
 };
 const norm = (value: unknown) => String(value ?? "").toLocaleLowerCase("vi")
   .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
