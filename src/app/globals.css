@@ -515,3 +515,5 @@ html {
 :root[data-theme="dark"] .topic-card .topic-status{
   text-shadow:none;
 }
+
+.nav-links .nav-account{display:inline-block;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
