@@ -95,10 +95,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           {[x.province,x.school_year&&"Năm học "+x.school_year,x.topic,x.problem_type].filter(Boolean).map((v,i)=><span key={i}>{v}</span>)}
         </div>
         <div className="result-card-footer">
-          <div className="result-secondary-meta">{x.difficulty&&<span>Độ khó: {x.difficulty}</span>}{x.verification_status&&<span>Kiểm chứng: {x.verification_status}</span>}</div>
           <div className="result-actions">
             {x.original_statement&&x.normalized_statement&&x.original_statement!==x.normalized_statement&&<details className="normalized-detail"><summary>Bản chuẩn hóa</summary><p>{x.normalized_statement}</p></details>}
-            <details className="result-more"><summary>Thông tin khác</summary><div className="result-more-content">
+            <details className="result-more"><summary>Thông tin chi tiết</summary><div className="result-more-content">
+              {x.difficulty&&<p><strong>Độ khó:</strong> {x.difficulty}</p>}
+              {x.verification_status&&<p><strong>Kiểm chứng:</strong> {x.verification_status}</p>}
               {x.digitization_status&&<p><strong>Số hóa:</strong> {x.digitization_status}</p>}
               {x.workbook_method&&<p><strong>Phương pháp:</strong> {x.workbook_method}</p>}
               {x.workbook_set&&<p><strong>Bộ đề:</strong> {x.workbook_set}</p>}
