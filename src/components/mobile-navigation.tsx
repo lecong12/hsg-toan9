@@ -9,6 +9,8 @@ const links = [
   { href: "/search", label: "Tra cứu bài toán" },
   { href: "/exams", label: "Đề thi" },
   { href: "/topics", label: "Chuyên đề" },
+  { href: "/practice", label: "Lịch sử luyện tập" },
+  { href: "/auth", label: "Đăng nhập / tài khoản" },
 ];
 
 export default function MobileNavigation() {

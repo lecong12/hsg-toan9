@@ -51,7 +51,7 @@ export default async function ExamsPage({searchParams}:{searchParams:Promise<{
   const query=(next:number)=>{const params=new URLSearchParams();for(const [k,v] of Object.entries({q,province,year,level,kind,verification}))if(v)params.set(k,v);params.set("page",String(next));return "/exams?"+params.toString();};
   const select=(name:string,label:string,items:string[],value:string)=><label className="filter-field"><span>{label}</span><select className="search-input" name={name} defaultValue={value}><option value="">Tất cả</option>{items.map(v=><option key={v} value={v}>{v}</option>)}</select></label>;
   return <main>
-    <div className="page-intro"><p className="eyebrow">Ngân hàng tri thức · Tuyển tập đề thi</p><h1>Đề thi học sinh giỏi Toán 9</h1>
+    <div className="page-intro"><p className="eyebrow">Kho đề · Tuyển tập đề thi</p><h1>Đề thi học sinh giỏi Toán 9</h1>
       <p>Tìm theo nhiều từ khóa và kết hợp lọc địa phương, năm học, cấp thi, loại kỳ thi và tình trạng kiểm chứng.</p></div>
     <section className="search-panel"><form key={[q,province,year,level,kind,verification].join("|")} className="exam-filter exam-filter-advanced" action="/exams">
       <label className="filter-field filter-keywords"><span>Từ khóa</span><input className="search-input" name="q" defaultValue={q} placeholder="Mã đề, tên đề, tỉnh, đơn vị tổ chức, năm học..."/></label>

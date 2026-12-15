@@ -33,7 +33,7 @@ export default async function TopicsPage() {
   }
   const groups = [...groupedTopics.keys()];
   return <main>
-    <div className="page-intro"><p className="eyebrow">Ngân hàng tri thức · Hệ thống chuyên đề</p>
+    <div className="page-intro"><p className="eyebrow">Kho đề · Hệ thống chuyên đề</p>
       <h1>Chuyên đề Toán học lớp 9</h1>
       <p>Tra cứu nội dung, phạm vi kiến thức, nền tảng và các dạng toán theo từng chuyên đề.</p></div>
     {error ? <div className="empty-state"><strong>Chưa tải được dữ liệu chuyên đề</strong>Vui lòng tải lại trang hoặc kiểm tra quyền đọc dữ liệu.</div> :

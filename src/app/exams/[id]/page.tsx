@@ -27,7 +27,7 @@ export default async function ExamDetailPage({ params }: { params: Promise<{ id:
   const isPdf = !!url && url.toLowerCase().split("?")[0].endsWith(".pdf");
   return <main>
     <div className="page-intro">
-      <p className="eyebrow">Ngân hàng tri thức · Nội dung đề thi</p>
+      <p className="eyebrow">Kho đề · Nội dung đề thi</p>
       <h1><MathText content={exam.title} /></h1>
       <p>{exam.business_code} {exam.province ? ` · ${exam.province}` : ""} {exam.school_year ? ` · Năm học ${exam.school_year}` : ""}</p>
     </div>

@@ -70,7 +70,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const query=(next:number)=>{const params=new URLSearchParams();for(const [k,v] of Object.entries({q,province,year,topic,type}))if(v)params.set(k,v);params.set("page",String(next));return "/search?"+params.toString();};
   const select=(name:string,label:string,items:string[],value:string)=><label className="filter-field"><span>{label}</span><select className="search-input" name={name} defaultValue={value}><option value="">Tất cả</option>{items.map(v=><option key={v} value={v}>{v}</option>)}</select></label>;
   return <main>
-    <div className="page-intro"><p className="eyebrow">Ngân hàng tri thức · Tra cứu</p><h1>Tìm kiếm bài toán</h1>
+    <div className="page-intro"><p className="eyebrow">Kho đề · Tra cứu</p><h1>Tìm kiếm bài toán</h1>
       <p>Tìm đồng thời nhiều từ khóa trên đề gốc, đề chuẩn hóa, mã bài, dạng toán, chủ đề, nguồn và thông tin kỳ thi; kết hợp các bộ lọc.</p></div>
     <section className="search-panel">
       <form key={[q,province,year,topic,type].join("|")} className="question-filter" action="/search">
@@ -97,6 +97,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           {[x.province,x.school_year&&"Năm học "+x.school_year,x.topic,x.problem_type].filter(Boolean).map((v,i)=><span key={i}>{v}</span>)}
         </div>
         <div className="result-card-footer">
+          <Link className="solve-card-link" href={"/solve/" + x.id}>✎ Giải bài này</Link>
           <div className="result-actions">
             {x.original_statement&&x.normalized_statement&&x.original_statement!==x.normalized_statement&&<details className="normalized-detail"><summary>Bản chuẩn hóa</summary><p><MathText content={x.normalized_statement} /></p></details>}
             {x.solutions?.length>0&&<details className="solution-detail"><summary>Lời giải ({x.solutions.length})</summary><div className="solution-list">{x.solutions.map((solution,i)=><section className="solution-item" key={i}><p className="solution-meta"><strong>{solution.origin}</strong>{solution.verification_status?` · ${solution.verification_status}`:""}{solution.is_preferred?" · Lời giải ưu tiên":""}</p><div className="solution-content"><MathText content={solution.content.replace(/\\n/g, "\n")}/></div>{solution.source_description&&<p className="muted">Nguồn: {solution.source_description}</p>}</section>)}</div></details>}\n            <details className="result-more"><summary>Thông tin chi tiết</summary><div className="result-more-content">
