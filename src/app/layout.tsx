@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
+import ThemeToggle from "@/components/theme-toggle";
 
 export const metadata: Metadata = {
   title: "HSG Toán 9 | Ngân hàng tri thức",
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <nav className="nav-links" aria-label="Điều hướng chính">
           <Link href="/">Trang chủ</Link>
           <Link href="/search">Tra cứu</Link>\n          <Link href="/topics">Chuyên đề</Link>
+          <ThemeToggle />
           <Link className="nav-cta" href="/search">Khám phá ngân hàng <span aria-hidden="true">↗</span></Link>
         </nav>
       </div>
