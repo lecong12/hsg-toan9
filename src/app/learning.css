@@ -162,3 +162,36 @@
 .account-auth-dialog .auth-note{margin-top:14px}
 .account-auth-dialog>.auth-note{margin-bottom:0}
 @media(max-width:520px){.account-auth-overlay{padding:12px;align-items:center}.account-auth-dialog{padding:22px 17px;border-radius:15px;max-height:88vh}.account-auth-dialog h2{font-size:24px}}
+
+
+/* Keep the account dialog fully visible on short screens and mobile browsers. */
+.account-auth-overlay{
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  overflow-x:hidden;
+  overflow-y:auto;
+  padding: max(22px,env(safe-area-inset-top)) 14px max(22px,env(safe-area-inset-bottom));
+  box-sizing:border-box;
+  overscroll-behavior:contain;
+}
+.account-auth-dialog{
+  flex:0 0 auto;
+  width:min(100%,470px);
+  max-height:calc(100dvh - max(44px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 44px));
+  margin:auto;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+@supports not (height:100dvh){
+  .account-auth-dialog{max-height:calc(100vh - 44px)}
+}
+@media(max-width:520px){
+  .account-auth-overlay{padding: max(18px,env(safe-area-inset-top)) 12px max(18px,env(safe-area-inset-bottom));}
+  .account-auth-dialog{max-height:calc(100dvh - max(36px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 36px));}
+}
