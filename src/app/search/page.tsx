@@ -33,7 +33,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const supabase=await createSupabaseServerClient();
   // Khởi chạy đồng thời dữ liệu chính và các danh mục lọc để tránh waterfall truy vấn.
   let questionsQuery=supabase.from("questions")
-    .select("id,business_code,original_statement,normalized_statement,topic,problem_type,difficulty,publication_status,source_exam_id,school_year,province,question_number,workbook_method,workbook_set,verification_status,digitization_status,source_description,notes,solutions(content,origin,verification_status,source_description,is_preferred)");
+    .select("id,business_code,original_statement,normalized_statement,topic,problem_type,difficulty,publication_status,source_exam_id,school_year,province,question_number,workbook_method,workbook_set,verification_status,digitization_status,source_description,notes,solutions(content,origin,verification_status,source_description,is_preferred)",{count:"exact"});
   // Áp dụng các bộ lọc cấu trúc ngay tại PostgreSQL, tránh tải dữ liệu không liên quan về máy chủ Next.js.
   if(province) questionsQuery=questionsQuery.eq("province",province);
   if(year) questionsQuery=questionsQuery.eq("school_year",year);
@@ -42,33 +42,25 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   if(difficulty) questionsQuery=questionsQuery.eq("difficulty",difficulty);
   if(verification) questionsQuery=questionsQuery.eq("verification_status",verification);
   if(digitization) questionsQuery=questionsQuery.eq("digitization_status",digitization);
-  const questionsPromise=questionsQuery.order("business_code",{ascending:true}).range(0,1999);
+  if(q) for(const term of norm(q).split(/\\s+/).filter(Boolean)) {
+    questionsQuery=questionsQuery.ilike("search_text", `%${term}%`);
+  }
   const [questionsResult,filterRows]=await Promise.all([
-    questionsPromise,
+    questionsQuery.order("business_code",{ascending:true})
+      .range((requestedPage-1)*pageSize,requestedPage*pageSize-1),
     supabase.from("questions")
       .select("province,school_year,topic,problem_type,difficulty,verification_status,digitization_status")
       .range(0,1999)
   ]);
-  const {data,error}=questionsResult;
-  const all=(data??[]) as Question[];
-  // Một truy vấn danh mục thay cho bảy truy vấn riêng biệt.
+  const {data,error,count}=questionsResult;
+  const results=(data??[]) as Question[];
+  const filteredCount=count??0;
+  const pageCount=Math.max(1,Math.ceil(filteredCount/pageSize)), page=requestedPage;
   const filterData=filterRows.data??[];
   const provinces=unique(filterData.map(x=>x.province)), years=unique(filterData.map(x=>x.school_year));
   const topics=unique(filterData.map(x=>x.topic)), types=unique(filterData.map(x=>x.problem_type));
   const difficulties=unique(filterData.map(x=>x.difficulty)), verifications=unique(filterData.map(x=>x.verification_status));
   const digitizations=unique(filterData.map(x=>x.digitization_status));
-  const terms=norm(q).split(/\s+/).filter(Boolean);
-  const filtered=all.filter(x=>{
-    const haystack=norm([x.business_code,x.original_statement,x.normalized_statement,x.topic,x.problem_type,
-      x.difficulty,x.publication_status,x.school_year,x.province,x.question_number,x.workbook_method,
-      x.workbook_set,x.verification_status,x.digitization_status,x.source_description,x.notes].join(" "));
-    return terms.every(term=>haystack.includes(term)) &&
-      (!province||x.province===province)&&(!year||x.school_year===year)&&(!topic||x.topic===topic)&&
-      (!type||x.problem_type===type)&&(!difficulty||x.difficulty===difficulty)&&
-      (!verification||x.verification_status===verification)&&(!digitization||x.digitization_status===digitization);
-  });
-  const pageCount=Math.max(1,Math.ceil(filtered.length/pageSize)), page=Math.min(requestedPage,pageCount);
-  const results=filtered.slice((page-1)*pageSize,page*pageSize);
   const examIds=[...new Set(results.map(x=>x.source_exam_id).filter((v):v is string=>!!v))];
   const examPdfRows=examIds.length?await supabase.from("exams")
     .select("id,document:documents(file_url),source:sources(url)").in("id",examIds):{data:[]};
@@ -102,7 +94,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       </form>
     </section>
     {error?<div className="empty-state"><strong>Không thể tải dữ liệu tìm kiếm</strong>Kiểm tra kết nối hoặc quyền đọc bảng questions trên Supabase.</div>:<>
-      <div className="result-toolbar"><p className="result-summary">Tìm thấy <strong>{filtered.length}</strong> bài toán · Trang {page}/{pageCount} · Mỗi trang {pageSize} kết quả.</p>
+      <div className="result-toolbar"><p className="result-summary">Tìm thấy <strong>{filteredCount}</strong> bài toán · Trang {page}/{pageCount} · Mỗi trang {pageSize} kết quả.</p>
         <span className="muted">Tìm kiếm không phân biệt dấu tiếng Việt</span></div>
       <div className="results-list">{results.map((x,index)=><article className="result-card result-card-compact" key={x.id}>
         <div className="result-topline">
