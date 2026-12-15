@@ -497,3 +497,21 @@ html {
 .solution-content .math-text-plain{white-space:pre-line}
 .solution-item .muted{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:11px;line-height:1.7}
 @media(max-width:600px){.solution-list{gap:10px}.solution-item{padding:14px 13px;font-size:14px;line-height:1.9}.solution-content{font-size:14px;line-height:1.95}.solution-content .math-block{margin:9px 0}}
+
+
+/* Dark theme: raise contrast for fixed-color labels and missing-PDF notices. */
+:root[data-theme="dark"] .topic-card p strong{
+  color:#e5edf5 !important;
+}
+:root[data-theme="dark"] .topic-no-pdf,
+:root[data-theme="dark"] .document-fallback{
+  color:#f2d28b !important;
+}
+:root[data-theme="dark"] .topic-status{
+  color:#c5d5e5;
+  background:#26394a;
+}
+:root[data-theme="dark"] .topic-card p,
+:root[data-theme="dark"] .topic-card .topic-status{
+  text-shadow:none;
+}
