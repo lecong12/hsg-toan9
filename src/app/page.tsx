@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getHomeStats } from "@/lib/public-data-cache";
 
 export default async function Home() {
-  const { questions, exams, topics } = await getHomeStats();
+  const { questions, exams, topics, methodQuestions } = await getHomeStats();
 
   return <main>
     <section className="hero hero-compact">
@@ -20,6 +20,7 @@ export default async function Home() {
       <div className="stat-card"><span className="stat-icon" aria-hidden="true">∑</span><div><div className="stat-number">{questions ?? "—"}</div><div className="stat-label">Bài toán trong ngân hàng</div></div></div>
       <div className="stat-card"><span className="stat-icon" aria-hidden="true">▤</span><div><div className="stat-number">{exams ?? "—"}</div><div className="stat-label">Đề thi được lưu trữ</div></div></div>
       <div className="stat-card"><span className="stat-icon" aria-hidden="true">◇</span><div><div className="stat-number">{topics ?? "—"}</div><div className="stat-label">Chuyên đề kiến thức</div></div></div>
+      <div className="stat-card"><span className="stat-icon" aria-hidden="true">∿</span><div><div className="stat-number">{methodQuestions ?? "—"}</div><div className="stat-label">Bài toán có phương pháp giải</div></div></div>
     </section>
 
     <section id="kham-pha">
