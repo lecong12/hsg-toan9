@@ -174,15 +174,15 @@
   justify-content:center;
   overflow-x:hidden;
   overflow-y:auto;
-  padding: max(22px,env(safe-area-inset-top)) 14px max(22px,env(safe-area-inset-bottom));
+  padding: max(38px,calc(env(safe-area-inset-top) + 22px)) 14px max(22px,env(safe-area-inset-bottom));
   box-sizing:border-box;
   overscroll-behavior:contain;
 }
 .account-auth-dialog{
   flex:0 0 auto;
   width:min(100%,470px);
-  max-height:calc(100dvh - max(44px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 44px));
-  margin:auto;
+  max-height:calc(100dvh - max(60px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 60px));
+  margin:0 auto;
   overflow-x:hidden;
   overflow-y:auto;
   overscroll-behavior:contain;
@@ -192,6 +192,6 @@
   .account-auth-dialog{max-height:calc(100vh - 44px)}
 }
 @media(max-width:520px){
-  .account-auth-overlay{padding: max(18px,env(safe-area-inset-top)) 12px max(18px,env(safe-area-inset-bottom));}
-  .account-auth-dialog{max-height:calc(100dvh - max(36px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 36px));}
+  .account-auth-overlay{padding: max(30px,calc(env(safe-area-inset-top) + 18px)) 12px max(18px,env(safe-area-inset-bottom));}
+  .account-auth-dialog{max-height:calc(100dvh - max(48px,env(safe-area-inset-top) + env(safe-area-inset-bottom) + 48px));}
 }
