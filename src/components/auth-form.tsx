@@ -55,7 +55,7 @@ export default function AuthForm() {
       <span>Hoặc tiếp tục với</span>
       <span style={{height:1,flex:1,background:"var(--line)"}} />
     </div>
-    <button type="button" onClick={handleGoogleSignIn} disabled={busy} aria-label="Đăng nhập bằng Google" style={{width:"100%",minHeight:46,display:"flex",alignItems:"center",justifyContent:"center",gap:10,border:"1px solid var(--line)",borderRadius:10,background:"var(--surface)",color:"var(--ink)",fontWeight:700,cursor:busy?"wait":"pointer",opacity:busy?.65:1}}>
+    <button type="button" onClick={handleGoogleSignIn} disabled={busy} aria-label="Đăng nhập bằng Google" style={{width:"100%",minHeight:46,display:"flex",alignItems:"center",justifyContent:"center",gap:10,border:"1px solid var(--line)",borderRadius:10,background:"var(--surface)",color:"var(--ink)",fontWeight:700,cursor:busy?"wait":"pointer",opacity:busy ? 0.65 : 1}}>
       <span aria-hidden="true" style={{fontSize:19,fontWeight:800,color:"#4285F4"}}>G</span>
       {busy?"Đang chuyển đến Google…":"Đăng nhập bằng Google"}
     </button>
