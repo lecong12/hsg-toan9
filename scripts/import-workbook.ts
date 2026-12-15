@@ -24,7 +24,8 @@ const str=(v:unknown):string|null=>v===null||v===undefined||String(v).trim()==="
 const dateOnly=(v:unknown):string|null=>{const value=str(v);if(!value)return null;const dmy=value.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(dmy)return `${dmy[3]}-${dmy[2].padStart(2,"0")}-${dmy[1].padStart(2,"0")}`;const iso=value.match(/^(\d{4}-\d{2}-\d{2})/);return iso?iso[1]:value;};
 const split=(v:unknown)=>[...new Set(String(v??"").split(/[;；,，|｜]/).map(x=>x.trim()).filter(Boolean))];
 const directPdfUrl=(row:Row):string|null=>{
-  const explicit=str(row.PDF_URL);if(explicit)return explicit;\n  const candidates=[str(row.NguonURL),str(row.GhiChu)].filter(Boolean) as string[];
+  const explicit=str(row.PDF_URL);if(explicit)return explicit;
+  const candidates=[str(row.NguonURL),str(row.GhiChu)].filter(Boolean) as string[];
   for(const candidate of candidates){
     const matches=candidate.match(/https?:\/\/[^\s"'<>|]+/g)??[];
     for(const raw of matches){
