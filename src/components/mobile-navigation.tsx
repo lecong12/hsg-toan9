@@ -11,7 +11,8 @@ const links = [
   { href: "/topics", label: "Chuyên đề kiến thức" },
   { href: "/methods", label: "Phương pháp giải toán" },
   { href: "/solutions", label: "Thư viện lời giải" },
-  { href: "/practice", label: "Luyện tập · Lịch sử bài làm" },
+  { href: "/practice", label: "Phòng luyện tập" },
+  { href: "/practice/history", label: "Lịch sử luyện tập" },
 ];
 
 export default function MobileNavigation({ accountName = "Tài khoản" }: { accountName?: string }) {
