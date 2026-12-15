@@ -2,6 +2,7 @@ import katex from "katex";
 import type { ReactNode } from "react";
 
 const EXPLICIT_MATH = /\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)/g;
+const SYSTEM_PATTERN = /(Giải\s+hệ)\s+([^;\n]+?)\s*;\s*([^.;\n]+?)(?=\.|$)/gi;
 const MATH_RUN = /(?:√\s*[A-Za-z0-9]+|[A-Za-z](?:[⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉]+)?|\d+|\([^()]+\))(?:\s*[+\-*/=<>≤≥≠≈±×÷·−]\s*(?:√\s*[A-Za-z0-9]+|[A-Za-z](?:[⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉]+)?|\d+|\([^()]+\)))+/g;
 const SUPER: Record<string, string> = { "⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁺":"+","⁻":"-","⁼":"=","⁽":"(","⁾":")" };
 const SUB: Record<string, string> = { "₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9" };
@@ -45,6 +46,27 @@ export default function MathText({ content }: { content: string | null | undefin
 }
 
 function renderPlainWithAutoMath(text: string, nextKey: () => number): ReactNode[] {
+  const systems = [...text.matchAll(SYSTEM_PATTERN)];
+  if (systems.length) {
+    const nodes: ReactNode[] = [];
+    let cursor = 0;
+    for (const system of systems) {
+      const start = system.index ?? 0;
+      if (start < cursor) continue;
+      nodes.push(...renderAutoMathOnly(text.slice(cursor, start), nextKey));
+      nodes.push(<span key={nextKey()} className="math-text-plain">{system[1]} </span>);
+      const first = convertUnicodeMath(system[2].trim());
+      const second = convertUnicodeMath(system[3].trim());
+      nodes.push(renderMath(String.raw`\begin{cases}${first}\\${second}\end{cases}`, true, nextKey()));
+      cursor = start + system[0].length;
+    }
+    if (cursor < text.length) nodes.push(...renderAutoMathOnly(text.slice(cursor), nextKey));
+    return nodes;
+  }
+  return renderAutoMathOnly(text, nextKey);
+}
+
+function renderAutoMathOnly(text: string, nextKey: () => number): ReactNode[] {
   const nodes: ReactNode[] = [];
   let last = 0;
   for (const match of text.matchAll(MATH_RUN)) {
