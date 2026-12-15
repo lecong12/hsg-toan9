@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 const EXPLICIT_MATH = /\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)/g;
 const SYSTEM_PATTERN = /\b(Giải\s+hệ(?:\s+phương\s+trình)?)\s+([^;\n]+?)\s*;\s*([^.;\n]+?)(?=\.|$)/gi;
-const SUBPART_PATTERN = /(^|[\n:;.!?]\s+)(\(?[a-h]\))(?=\s*(?:Giải|Rút|Tính|Chứng minh|Tìm|Xác|Cho|Với|Khi|Nếu|Đặt|So|Phân|Viết)\b)/gim;
+const SUBPART_PATTERN = /(^|[\n:;.!?]\s+)(\(?[a-h]\))(?=\s)/gim;
 const MATH_RUN = /(?:√\s*[A-Za-z0-9]+|[A-Za-z](?:[⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉]+)?|\d+|\([^()]+\))(?:\s*[+\-*/=<>≤≥≠≈±×÷·−]\s*(?:√\s*[A-Za-z0-9]+|[A-Za-z](?:[⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉]+)?|\d+|\([^()]+\)))+/g;
 const SUPER: Record<string, string> = { "⁰":"0","¹":"1","²":"2","³":"3","⁴":"4","⁵":"5","⁶":"6","⁷":"7","⁸":"8","⁹":"9","⁺":"+","⁻":"-","⁼":"=","⁽":"(","⁾":")" };
 const SUB: Record<string, string> = { "₀":"0","₁":"1","₂":"2","₃":"3","₄":"4","₅":"5","₆":"6","₇":"7","₈":"8","₉":"9" };
