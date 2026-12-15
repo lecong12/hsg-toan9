@@ -1,5 +1,6 @@
 -- Normalize searchable Vietnamese text once on write, then search and paginate in PostgreSQL.
 create extension if not exists unaccent;
+create extension if not exists pg_trgm;
 
 create or replace function public.hsg_normalize_search(input text)
 returns text
