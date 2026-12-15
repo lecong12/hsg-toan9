@@ -63,7 +63,8 @@ export default function AuthForm({ oauthError, hideGoogle = false, nextPath, onS
       <label>Mật khẩu<input type="password" autoComplete={mode==="signin"?"current-password":"new-password"} value={password} onChange={e=>setPassword(e.target.value)} required minLength={8} placeholder="Ít nhất 8 ký tự"/></label>
       <button className="button-primary auth-submit" type="submit" disabled={busy}>{busy?"Đang xử lý…":mode==="signin"?"Đăng nhập":"Tạo tài khoản"}</button>
     </form>
-    {!hideGoogle && (<div style={{display:"flex",alignItems:"center",gap:12,margin:"18px 0",color:"var(--muted)",fontSize:12}}>
+    {!hideGoogle && (<>
+    <div style={{display:"flex",alignItems:"center",gap:12,margin:"18px 0",color:"var(--muted)",fontSize:12}}>
             <span style={{height:1,flex:1,background:"var(--line)"}} />
             <span>Hoặc tiếp tục với</span>
             <span style={{height:1,flex:1,background:"var(--line)"}} />
@@ -72,7 +73,7 @@ export default function AuthForm({ oauthError, hideGoogle = false, nextPath, onS
             <span aria-hidden="true" style={{fontSize:19,fontWeight:800,color:"#4285F4"}}>G</span>
             {busy?"Đang chuyển đến Google…":"Đăng nhập bằng Google"}
           </button>
-    )}
+    </>)}
     {error&&<p className="auth-error" role="alert">{error}</p>}{message&&<p className="auth-message" role="status">{message}</p>}
     <p className="auth-note">Bài làm nháp trên thiết bị vẫn được lưu cục bộ. Đăng nhập để đồng bộ và nộp bài lên tài khoản.</p>
   </section>;
