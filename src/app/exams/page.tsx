@@ -8,6 +8,7 @@ type Exam = {
   exam_level:string|null; organizer:string|null; exam_type:string|null; duration:string|null;
   verification_status:string|null; publication_status:string;
   document:{file_url:string|null;original_filename:string|null}|{file_url:string|null;original_filename:string|null}[]|null;
+  source:{url:string|null}|{url:string|null}[]|null;
 };
 const norm=(value:unknown)=>String(value??"").toLocaleLowerCase("vi")
   .normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");
@@ -43,7 +44,7 @@ export default async function ExamsPage({searchParams}:{searchParams:Promise<{
   });
   const pageCount=Math.max(1,Math.ceil(filtered.length/pageSize)),page=Math.min(requestedPage,pageCount);
   const exams=filtered.slice((page-1)*pageSize,page*pageSize);
-  const getPdfUrl=(exam:Exam)=>{const docs=Array.isArray(exam.document)?exam.document:exam.document?[exam.document]:[];return docs.map(doc=>doc.file_url).find((url):url is string=>!!url && /\.pdf(?:[?#]|$)/i.test(url))??null;};
+  const getPdfUrl=(exam:Exam)=>{const docs=Array.isArray(exam.document)?exam.document:exam.document?[exam.document]:[];const sources=Array.isArray(exam.source)?exam.source:exam.source?[exam.source]:[];return [...docs.map(doc=>doc.file_url),...sources.map(source=>source.url)].find((url):url is string=>!!url && /\.pdf(?:[?#]|$)/i.test(url))??null;};
   const query=(next:number)=>{const params=new URLSearchParams();for(const [k,v] of Object.entries({q,province,year,level,kind,verification}))if(v)params.set(k,v);params.set("page",String(next));return "/exams?"+params.toString();};
   const select=(name:string,label:string,items:string[],value:string)=><label className="filter-field"><span>{label}</span><select className="search-input" name={name} defaultValue={value}><option value="">Tất cả</option>{items.map(v=><option key={v} value={v}>{v}</option>)}</select></label>;
   return <main>
