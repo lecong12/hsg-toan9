@@ -10,6 +10,7 @@ const links = [
   { href: "/exams", label: "Đề thi" },
   { href: "/topics", label: "Chuyên đề kiến thức" },
   { href: "/methods", label: "Phương pháp giải toán" },
+  { href: "/solutions", label: "Thư viện lời giải" },
   { href: "/practice", label: "Luyện tập · Lịch sử bài làm" },
 ];
 
