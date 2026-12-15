@@ -43,7 +43,7 @@ export default function MathText({ content }: { content: string | null | undefin
   for (let i = 0; i < markers.length; i++) {
     const marker = markers[i];
     const boundaryStart = marker.index ?? 0;
-    const labelStart = boundaryStart + marker[1].length;
+    const labelStart = boundaryStart + marker[0].length;
     const end = i + 1 < markers.length ? (markers[i + 1].index ?? content.length) : content.length;
 
     // Keep punctuation that separates parts at the END of the preceding text,
@@ -51,12 +51,6 @@ export default function MathText({ content }: { content: string | null | undefin
     if (boundaryStart > cursor) {
       nodes.push(...renderMathSegments(content.slice(cursor, boundaryStart), nextKey));
     }
-    const separator = marker[1].trim();
-    if (separator) {
-      const punctuation = separator.match(/[;:,.!?]$/)?.[0];
-      if (punctuation) nodes.push(<span key={nextKey()} className="math-text-plain">{punctuation}</span>);
-    }
-
     const partText = content.slice(labelStart, end).trim();
     nodes.push(<div key={nextKey()} className="statement-line">
       <span className="math-text-plain">{marker[2]}</span>{" "}{renderMathSegments(partText, nextKey)}
