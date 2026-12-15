@@ -5,13 +5,23 @@ import "./learning.css";
 import "katex/dist/katex.min.css";
 import ThemeToggle from "@/components/theme-toggle";
 import MobileNavigation from "@/components/mobile-navigation";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "HSG Toán 9 | Kho đề",
   description: "Ngân hàng đề thi, bài toán, lời giải và phương pháp bồi dưỡng học sinh giỏi Toán lớp 9."
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const supabase = await createSupabaseServerClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const accountName = user
+    ? (typeof user.user_metadata?.display_name === "string" && user.user_metadata.display_name.trim())
+      || (typeof user.user_metadata?.full_name === "string" && user.user_metadata.full_name.trim())
+      || (typeof user.user_metadata?.name === "string" && user.user_metadata.name.trim())
+      || user.email?.split("@")[0]
+      || "Tài khoản"
+    : "Tài khoản";
   return <html lang="vi" suppressHydrationWarning>
     <head>
       <script dangerouslySetInnerHTML={{__html: `(function(){try{var t=localStorage.getItem("hsg-theme");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"dark";}catch(e){document.documentElement.dataset.theme="dark";}})();`}} />
@@ -28,11 +38,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <Link href="/search">Tra cứu</Link>
           <Link href="/topics">Chuyên đề</Link>
           <Link href="/practice">Luyện tập</Link>
-          <Link href="/auth">Tài khoản</Link>
+          <Link className="nav-account" href="/auth" title={user?.email ?? "Tài khoản"}>{accountName}</Link>
           <ThemeToggle />
           <Link className="nav-cta" href="/search">Khám phá Kho đề <span aria-hidden="true">↗</span></Link>
         </nav>
-        <MobileNavigation />
+        <MobileNavigation accountName={accountName} />
       </div>
     </header>
     {children}
