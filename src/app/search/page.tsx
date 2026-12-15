@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { createSupabaseServerClient } from "@/lib/supabase/server";\nimport { getQuestionFilterRows } from "@/lib/public-data-cache";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getQuestionFilterRows } from "@/lib/public-data-cache";
 import MathText from "@/components/math-text";
 
 type Question = {
@@ -44,9 +45,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const [questionsResult,filterRows]=await Promise.all([
     questionsQuery.order("business_code",{ascending:true})
       .range((requestedPage-1)*pageSize,requestedPage*pageSize-1),
-    supabase.from("questions")
-      .select("province,school_year,topic,problem_type")
-      .range(0,1999)
+    getQuestionFilterRows()
   ]);
   const {data,error,count}=questionsResult;
   const results=(data??[]) as Question[];
