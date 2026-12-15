@@ -10,7 +10,11 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="vi"><body>
+  return <html lang="vi" suppressHydrationWarning>
+    <head>
+      <script dangerouslySetInnerHTML={{__html: `(function(){try{var t=localStorage.getItem("hsg-theme");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"dark";}catch(e){document.documentElement.dataset.theme="dark";}})();`}} />
+    </head>
+    <body>
     <header className="site-header">
       <div className="nav-wrap">
         <Link className="brand" href="/">
