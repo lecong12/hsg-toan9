@@ -10,12 +10,13 @@ const file=value("--file");
 if(!file) throw new Error("Thiếu --file <workbook.xlsx>.");
 const commit=flag("--commit");
 const wb=XLSX.read(readFileSync(file),{type:"buffer",cellDates:true});
-// Chỉ nhập 8 sheet nghiệp vụ; các sheet kiểm tra/đối chiếu không bắt buộc.
-const sheets=["DeThi","BaiToan","BoDe","PhuongPhap","ChuyenDe","Nguon","NhatKy","DanhMuc"];
+// Nhập đủ 10 sheet của Workbook v3.7; HuongDan là sheet không có hàng tiêu đề.
+const sheets=["DeThi","BaiToan","BoDe","PhuongPhap","ChuyenDe","Nguon","NhatKy","DanhMuc","HuongDan","TaiLieuSoHoa"];
 const missing=sheets.filter(s=>!wb.SheetNames.includes(s));
 if(missing.length) throw new Error("Thiếu sheet: "+missing.join(", "));
 const rows=(s:string):Row[]=>XLSX.utils.sheet_to_json<Row>(wb.Sheets[s],{defval:null,raw:false});
-const data=Object.fromEntries(sheets.map(s=>[s,rows(s)])) as Record<string,Row[]>;
+const guideRows=():Row[]=>XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets.HuongDan,{header:1,defval:null,raw:false}).map((values,i)=>({row_number:i+1,values}));
+const data=Object.fromEntries(sheets.map(s=>[s,s==="HuongDan"?guideRows():rows(s)])) as Record<string,Row[]>;
 const str=(v:unknown):string|null=>v===null||v===undefined||String(v).trim()===""?null:String(v).trim();
 const dateOnly=(v:unknown):string|null=>{const value=str(v);if(!value)return null;const dmy=value.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(dmy)return `${dmy[3]}-${dmy[2].padStart(2,"0")}-${dmy[1].padStart(2,"0")}`;const iso=value.match(/^(\d{4}-\d{2}-\d{2})/);return iso?iso[1]:value;};
 const split=(v:unknown)=>[...new Set(String(v??"").split(/[;；,，|｜]/).map(x=>x.trim()).filter(Boolean))];
@@ -37,6 +38,8 @@ const codes=(s:string,k:string)=>new Set(data[s].map(r=>str(r[k])).filter(Boolea
 const exam=codes("DeThi","MaDe"),src=codes("Nguon","MaNguon"),method=codes("PhuongPhap","MaPP"),topic=codes("ChuyenDe","MaCD"),set=codes("BoDe","MaBoDe");
 data.BaiToan.forEach((r,i)=>{for(const [f,valid] of [["MaDeNguon",exam]] as const){const v=str(r[f]);if(v&&!valid.has(v))errors.push(`BaiToan dòng ${i+2}: ${f} không tồn tại: ${v}`);}for(const [f,valid] of [["MaPP",method],["MaCD",topic],["MaBoDe",set]] as const){for(const code of split(r[f]))if(!valid.has(code))errors.push(`BaiToan dòng ${i+2}: ${f} không tồn tại: ${code}`);}});
 data.DeThi.forEach((r,i)=>{const v=str(r.MaNguon);if(v&&!src.has(v))errors.push(`DeThi dòng ${i+2}: MaNguon không tồn tại: ${v}`);});
+const digitizedKeys=new Set<string>();
+data.TaiLieuSoHoa.forEach((r,i)=>{const code=str(r.MaTaiLieu),page=str(r.Trang);if(!code)errors.push(`TaiLieuSoHoa dòng ${i+2}: thiếu MaTaiLieu`);if(!page)errors.push(`TaiLieuSoHoa dòng ${i+2}: thiếu Trang`);const key=`${code??""}::${page??""}`;if(digitizedKeys.has(key))errors.push(`TaiLieuSoHoa dòng ${i+2}: trùng MaTaiLieu/Trang=${key}`);digitizedKeys.add(key);});
 
 const questionCodes=codes("BaiToan","MaBai");
 data.BoDe.forEach((r,i)=>{for(const code of split(r.BaiToanUngDung)){if(!questionCodes.has(code))errors.push(`BoDe dòng ${i+2}: BaiToanUngDung không tồn tại: ${code}`);}});
@@ -62,7 +65,11 @@ const sourceRows=data.Nguon.map(r=>({business_code:str(r.MaNguon),name:str(r.Ten
 await upsert("sources",sourceRows);
 const sourceIds=new Map((await must(db.from("sources").select("id,business_code"))??[]).map((r:IdRow)=>[r.business_code,r.id]));
 const docs=data.DeThi.map(r=>({business_code:`DOC-${r.MaDe}`,source_id:sourceIds.get(str(r.MaNguon)??"")??null,title:str(r.TenKyThi)??String(r.MaDe),original_filename:str(r.TenTepGoc),file_url:directPdfUrl(r),page_count:Number(r.SoTrang)||null,collected_at:dateOnly(r.NgayThuThap),verification_status:str(r.TrangThaiKiemTra),notes:str(r.GhiChu),raw_data:r}));
-await upsert("documents",docs);
+// Lưu từng tài liệu số hóa thành một document; toàn bộ nội dung từng trang nằm trong raw_data.pages.
+const ocrGroups=new Map<string,Row[]>();
+for(const page of data.TaiLieuSoHoa){const code=str(page.MaTaiLieu)??"UNKNOWN";ocrGroups.set(code,[...(ocrGroups.get(code)??[]),page]);}
+const ocrDocs=[...ocrGroups.entries()].map(([code,pages])=>({business_code:`OCR-${code}`,source_id:null,title:str(pages[0]?.TenTepGoc)??code,original_filename:str(pages[0]?.TenTepGoc),file_url:null,page_count:pages.length,collected_at:null,verification_status:"IMPORTED_FROM_WORKBOOK",notes:`Tài liệu số hóa ${code}; nội dung trích xuất theo từng trang được lưu trong raw_data.pages.`,raw_data:{MaTaiLieu:code,pages}}));
+await upsert("documents",[...docs,...ocrDocs]);
 const docIds=new Map((await must(db.from("documents").select("id,business_code"))??[]).map((r:IdRow)=>[r.business_code,r.id]));
 const examRows=data.DeThi.map(r=>({business_code:str(r.MaDe),title:str(r.TenKyThi)??String(r.MaDe),school_year:str(r.NamHoc),province:str(r.TinhThanh),exam_level:str(r.CapThi),organizer:str(r.DonViToChuc),subject:str(r.MonThi),duration:str(r.ThoiGianLamBai),score_scale:str(r.ThangDiem),exam_type:str(r.LoaiDe),source_id:sourceIds.get(str(r.MaNguon)??"")??null,document_id:docIds.get(`DOC-${r.MaDe}`)??null,collected_at:dateOnly(r.NgayThuThap),verification_status:str(r.TrangThaiKiemTra),notes:str(r.GhiChu),raw_data:r}));
 await upsert("exams",examRows);
@@ -95,7 +102,7 @@ const methodTopicLinks=[...data.PhuongPhap.flatMap(r=>split(r.MaChuyenDeLienQuan
 for(let i=0;i<methodTopicLinks.length;i+=100)await must(db.from("method_topics").upsert(methodTopicLinks.slice(i,i+100),{onConflict:"method_id,topic_id"}));
 await must(db.from("dictionary_values").upsert(data.DanhMuc.map(r=>({category_type:str(r.LoaiDanhMuc),value:str(r.GiaTri),description:str(r.MoTa),raw_data:r})),{onConflict:"category_type,value"}));
 await must(db.from("workbook_logs").upsert(data.NhatKy.map((r,i)=>({row_key:`${str(r.MaLog)??"LOG"}-${i+2}`,business_code:str(r.MaLog),changed_on:dateOnly(r.NgayCapNhat),category:str(r.HangMuc),action:str(r.HanhDong),before_count:Number(r.SoBanGhiTruoc)||null,after_count:Number(r.SoBanGhiSau)||null,actor:str(r.NguoiThucHien),notes:str(r.GhiChu),related_file:str(r.TepLienQuan),post_check:str(r.KiemTraSauCapNhat),remaining_items:str(r.TonTaiConLai),raw_data:r})),{onConflict:"row_key"}));
-const logRows=sheets.flatMap(sheet=>data[sheet].map((r,i)=>({job_id:job.id,sheet_name:sheet,business_code:str(r.MaBai??r.MaDe??r.MaBoDe??r.MaPP??r.MaCD??r.MaNguon??r.MaLog),row_number:i+2,outcome:"IMPORTED"})));
+const logRows=sheets.flatMap(sheet=>data[sheet].map((r,i)=>({job_id:job.id,sheet_name:sheet,business_code:str(r.MaBai??r.MaDe??r.MaBoDe??r.MaPP??r.MaCD??r.MaNguon??r.MaLog??r.MaTaiLieu),row_number:sheet==="HuongDan"?i+1:i+2,outcome:"IMPORTED",details:r})));
 for(let i=0;i<logRows.length;i+=200)await must(db.from("import_records").insert(logRows.slice(i,i+200)));
 await must(db.from("import_jobs").update({status:"IMPORTED",finished_at:new Date().toISOString()}).eq("id",job.id));
 const count=async(table:string)=>{const {count,error}=await db.from(table).select("*",{count:"exact",head:true});if(error)throw error;return count??0;};
