@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import MathText from "@/components/math-text";
+import ClearExamFilters from "@/components/clear-exam-filters";
 
 type Exam = {
   id:string; business_code:string; title:string; school_year:string|null; province:string|null;
@@ -55,7 +56,7 @@ export default async function ExamsPage({searchParams}:{searchParams:Promise<{
       {select("level","Cấp thi",levels,level)}
       {select("kind","Loại kỳ thi",kinds,kind)}
       {select("verification","Trạng thái kiểm chứng",verifications,verification)}
-      <div className="filter-actions"><button className="search-submit" type="submit">Tìm đề thi</button><Link className="filter-reset" href="/exams" scroll={false}>Xóa bộ lọc</Link></div>
+      <div className="filter-actions"><button className="search-submit" type="submit">Tìm đề thi</button><ClearExamFilters /></div>
     </form></section>
     <p className="result-summary">Tìm thấy <strong>{filtered.length}</strong> đề thi · Trang {page}/{pageCount}.</p>
     {error?<div className="empty-state"><strong>Chưa tải được danh sách đề thi</strong>Kiểm tra kết nối hoặc quyền đọc dữ liệu.</div>:
