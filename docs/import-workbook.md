@@ -27,7 +27,9 @@ npm run import:workbook -- --file ./NganHang_HSG_Toan9_so_hoa_dot1.xlsx --commit
 - Lời giải gốc từ cột LoiGiai vào solutions với origin=WORKBOOK.
 - Quan hệ UUID: đề–bài, bài–chuyên đề, bài–phương pháp, bộ đề–bài, phương pháp–chuyên đề.
 - NhatKy và DanhMuc.
-- Metadata tài liệu đề thi từ các trường TenTepGoc/NguonURL; không tải PDF nhị phân nếu Workbook chỉ lưu URL.
+- `TaiLieuSoHoa`: nhóm các trang theo `MaTaiLieu`, lưu nguyên văn từng trang trong `documents.raw_data.pages`; không tách 534 trang thành 534 document.
+- `TaiLieuThamKhao`: gắn metadata tham khảo vào document OCR tương ứng theo tên tệp, không nhân đôi nội dung trang đã số hóa.
+- Metadata đề thi: ưu tiên `PDF_URL` tường minh; lưu `TrangThaiPDF` và `GhiChuPDF` cùng hàng nguồn trong `raw_data`, không tự coi URL chưa xác minh là PDF đã kiểm chứng; không tải PDF nhị phân.
 - Mỗi bản ghi giữ nguyên hàng gốc trong raw_data; import_jobs/import_records ghi nhật ký lần nhập.
 
 ## Quy tắc an toàn
