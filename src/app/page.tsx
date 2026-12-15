@@ -10,14 +10,15 @@ export default async function Home() {
   ]);
 
   return <main>
-    <section className="hero">
+    <section className="hero hero-compact">
       <div className="hero-content">
         <p className="eyebrow">Không gian tri thức · Bồi dưỡng học sinh giỏi</p>
-        <h1>Chinh phục Toán học<br/>bằng tư duy và phương pháp</h1>
-        <p>Hệ thống tra cứu đề thi, bài toán, lời giải và chuyên đề dành cho học sinh giỏi Toán lớp 9. Tích lũy tri thức có hệ thống, tìm đúng dạng toán, học sâu từng phương pháp.</p>
-        <div className="hero-actions">
+        <div className="hero-row">
+          <div>
+            <h1>Tra cứu và chinh phục Toán 9</h1>
+            <p>Đề thi, bài toán, lời giải và chuyên đề được tổ chức có hệ thống.</p>
+          </div>
           <Link className="button-primary" href="/search">Bắt đầu tra cứu <span aria-hidden="true">→</span></Link>
-          <a className="button-light" href="#kham-pha">Khám phá hệ thống</a>
         </div>
       </div>
     </section>
