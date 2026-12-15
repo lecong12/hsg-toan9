@@ -1,6 +1,5 @@
 "use client";
-import { useState } from "react";
-import type { FormEvent } from "react";
+import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 function safeNext(value: string | null) { return value && value.startsWith("/") && !value.startsWith("//") ? value : "/practice"; }

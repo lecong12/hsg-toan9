@@ -10,11 +10,11 @@ export default function SolveWorkbench({questionId,questionCode,statement}:Props
  const [savedAt,setSavedAt]=useState("");const [message,setMessage]=useState("");const [aiOutput,setAiOutput]=useState("");const [aiBusy,setAiBusy]=useState(false);
  const editorRef=useRef<HTMLTextAreaElement>(null);const draftKey="hsg-practice-draft-"+questionId;
  useEffect(()=>{
-  try{const draft=localStorage.getItem(draftKey);if(draft){const restored=JSON.parse(draft).answer??"";Promise.resolve().then(()=>setAnswer(restored));}}catch{}
+  try{const draft=localStorage.getItem(draftKey);if(draft)setAnswer(JSON.parse(draft).answer??"");}catch{}
   let active=true;createSupabaseBrowserClient().auth.getUser().then(({data})=>{if(active){setSignedIn(!!data.user);setUserReady(true);}});
   return()=>{active=false;};
  },[draftKey]);
- useEffect(()=>{try{localStorage.setItem(draftKey,JSON.stringify({answer,updatedAt:new Date().toISOString()}));}catch{console.warn("Không thể lưu bản nháp cục bộ trên thiết bị này.");}},[answer,draftKey]);
+ useEffect(()=>{try{localStorage.setItem(draftKey,JSON.stringify({answer,updatedAt:new Date().toISOString()}));}catch{setMessage("Thiết bị không còn đủ dung lượng lưu bản nháp.");}},[answer,draftKey]);
  useEffect(()=>{
   if(!signedIn||!attemptId||submitted)return;
   const timer=window.setTimeout(async()=>{
