@@ -63,11 +63,16 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const results=filtered.slice((page-1)*pageSize,page*pageSize);
   const examIds=[...new Set(results.map(x=>x.source_exam_id).filter((v):v is string=>!!v))];
   const examPdfRows=examIds.length?await supabase.from("exams")
-    .select("id,document:documents(file_url)").in("id",examIds):{data:[]};
-  const pdfByExam=new Map<string,string|null>(((examPdfRows.data??[]) as {id:string;document:{file_url:string|null}|{file_url:string|null}[]|null}[]).map((exam)=>[
-    exam.id,(Array.isArray(exam.document)?exam.document:exam.document?[exam.document]:[])
-      .map((doc:{file_url:string|null})=>doc.file_url)
-      .find((url:string|null):url is string=>!!url && /\.pdf(?:[?#]|$)/i.test(url))??null
+    .select("id,document:documents(file_url),source:sources(url)").in("id",examIds):{data:[]};
+  const pdfByExam=new Map<string,string|null>(((examPdfRows.data??[]) as {
+    id:string;
+    document:{file_url:string|null}|{file_url:string|null}[]|null;
+    source:{url:string|null}|{url:string|null}[]|null;
+  }[]).map((exam)=>[
+    exam.id,[
+      ...(Array.isArray(exam.document)?exam.document:exam.document?[exam.document]:[]).map(doc=>doc.file_url),
+      ...(Array.isArray(exam.source)?exam.source:exam.source?[exam.source]:[]).map(source=>source.url)
+    ].find((url):url is string=>!!url && /\.pdf(?:[?#]|$)/i.test(url))??null
   ] as const));
   const query=(next:number)=>{const params=new URLSearchParams();for(const [k,v] of Object.entries({q,province,year,topic,type,difficulty,verification,digitization}))if(v)params.set(k,v);params.set("page",String(next));return "/search?"+params.toString();};
   const select=(name:string,label:string,items:string[],value:string)=><label className="filter-field"><span>{label}</span><select className="search-input" name={name} defaultValue={value}><option value="">Tất cả</option>{items.map(v=><option key={v} value={v}>{v}</option>)}</select></label>;
