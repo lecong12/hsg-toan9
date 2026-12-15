@@ -1011,3 +1011,22 @@ input,select,textarea,button{
     white-space:normal;
   }
 }
+
+@media(max-width:760px){
+  #mobile-site-menu .mobile-account-action{
+    display:flex!important;
+    align-items:center;
+    width:100%;
+    min-height:36px;
+    padding:0 8px;
+    margin:0;
+    border:0;
+    border-radius:8px;
+    background:var(--mint);
+    color:var(--green);
+    text-align:left;
+    font:600 12px/1.25 var(--font-ui);
+    cursor:pointer;
+  }
+  #mobile-site-menu .mobile-account-action:disabled{opacity:.65;cursor:wait}
+}
