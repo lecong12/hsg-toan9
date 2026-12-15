@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ThemeToggle from "@/components/theme-toggle";
+import AccountNavAction from "@/components/account-nav-action";
 
 const links = [
   { href: "/search", label: "Tra cứu bài toán" },
@@ -15,7 +16,7 @@ const links = [
   { href: "/practice/history", label: "Lịch sử luyện tập" },
 ];
 
-export default function MobileNavigation({ accountName = "Tài khoản" }: { accountName?: string }) {
+export default function MobileNavigation({ loggedIn = false }: { loggedIn?: boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -32,7 +33,7 @@ export default function MobileNavigation({ accountName = "Tài khoản" }: { acc
       {open && (
         <nav className="mobile-menu-panel" id="mobile-site-menu" aria-label="Điều hướng trên điện thoại">
           <Link href="/" aria-current={pathname === "/" ? "page" : undefined} onClick={() => setOpen(false)}>Trang chủ</Link>
-          <Link href="/auth" aria-current={pathname === "/auth" ? "page" : undefined} onClick={() => setOpen(false)}>{accountName}</Link>
+          <AccountNavAction loggedIn={loggedIn} mobile />
           {links.map((link) => (
             <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined} onClick={() => setOpen(false)}>{link.label}</Link>
           ))}
