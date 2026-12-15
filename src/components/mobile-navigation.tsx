@@ -14,7 +14,7 @@ const links = [
   { href: "/principles", label: "Nguyên lý toán học" },
   { href: "/handbook", label: "Sổ tay kiến thức" },
   { href: "/practice", label: "Phòng luyện tập" },
-  { href: "/solutions", label: "Thư viện lời giải" },
+  { href: "/solutions", label: "Lời giải" },
   { href: "/practice/history", label: "Lịch sử luyện tập" },
 ];
 
