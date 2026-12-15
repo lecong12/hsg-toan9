@@ -371,3 +371,12 @@ body{background:var(--canvas);color:var(--ink);transition:background-color .2s,c
 
 .question-rendered{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9}
 .question-rendered .math-text-plain{white-space:pre-wrap}
+
+
+/* Shared math layout for solution blocks */
+.solution-detail{width:100%;margin-top:5px}
+.solution-list{display:grid;gap:12px;margin-top:10px}
+.solution-item{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:12px;line-height:1.8}
+.solution-item .solution-meta{margin:0 0 8px;color:var(--muted);font-size:10px}
+.solution-item .math-block{text-align:left}
+.solution-item .muted{margin:8px 0 0;font-size:10px}
