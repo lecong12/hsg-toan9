@@ -780,7 +780,7 @@ input,select,textarea,button{
 .principle-question-meta{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px}
 .principle-question-meta strong{color:var(--green);letter-spacing:.02em}
 .principle-question-meta span{color:var(--muted)}
-.principle-question-statement{margin:8px 0;font-size:13px;line-height:1.8;color:var(--ink)}
+.principle-question-statement{margin:8px 0;max-height:8.5em;overflow:hidden;font-size:13px;line-height:1.8;color:var(--ink)}
 .principle-question-reason{margin:0 0 8px;font-size:12px;line-height:1.65;color:var(--muted)}
 .principle-question-list .solve-card-link{display:inline-flex;font-size:12px}
 .principle-no-questions{padding:14px;border:1px dashed var(--line);border-radius:10px}
