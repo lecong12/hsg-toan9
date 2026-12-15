@@ -42,6 +42,7 @@ export default async function ExamsPage({searchParams}:{searchParams:Promise<{
   });
   const pageCount=Math.max(1,Math.ceil(filtered.length/pageSize)),page=Math.min(requestedPage,pageCount);
   const exams=filtered.slice((page-1)*pageSize,page*pageSize);
+  const getPdfUrl=(exam:Exam)=>exam.document?.map(doc=>doc.file_url).find((url):url is string=>!!url && /\\.pdf(?:[?#]|$)/i.test(url))??null;
   const query=(next:number)=>{const params=new URLSearchParams();for(const [k,v] of Object.entries({q,province,year,level,kind,verification}))if(v)params.set(k,v);params.set("page",String(next));return "/exams?"+params.toString();};
   const select=(name:string,label:string,items:string[],value:string)=><label className="filter-field"><span>{label}</span><select className="search-input" name={name} defaultValue={value}><option value="">Tất cả</option>{items.map(v=><option key={v} value={v}>{v}</option>)}</select></label>;
   return <main>
@@ -60,11 +61,12 @@ export default async function ExamsPage({searchParams}:{searchParams:Promise<{
     {error?<div className="empty-state"><strong>Chưa tải được danh sách đề thi</strong>Kiểm tra kết nối hoặc quyền đọc dữ liệu.</div>:
       exams.length?<div className="exam-grid">{exams.map(exam=><article className="exam-card" key={exam.id}>
         <div className="exam-card-top"><span className="result-code">{exam.business_code}</span><span className={exam.publication_status==="PUBLISHED"?"status-published":"status-draft"}>{exam.publication_status==="PUBLISHED"?"Đã công bố":"Chưa kiểm chứng · Bản nhập"}</span></div>
+        {getPdfUrl(exam)?<a className="exam-document-link exam-document-link-primary" href={getPdfUrl(exam)!} target="_blank" rel="noopener noreferrer">▤ Mở PDF đề thi gốc ↗</a>:<span className="exam-verification">Chưa có link PDF trực tiếp</span>}
         <h2><MathText content={exam.title} /></h2><div className="exam-meta">{exam.province&&<span>⌖ {exam.province}</span>}{exam.school_year&&<span>▦ Năm học {exam.school_year}</span>}
           {exam.exam_level&&<span>◇ {exam.exam_level}</span>}{exam.exam_type&&<span>{exam.exam_type}</span>}{exam.duration&&<span>◷ {exam.duration}</span>}</div>
         {exam.organizer&&<p className="exam-organizer">Đơn vị tổ chức: {exam.organizer}</p>}
         {exam.verification_status&&<p className="exam-verification">Tình trạng kiểm chứng: {exam.verification_status}</p>}
-        {exam.document?.[0]?.file_url&&/\.pdf(?:[?#]|$)/i.test(exam.document[0].file_url)&&<a className="exam-document-link" href={exam.document[0].file_url} target="_blank" rel="noopener noreferrer">▤ Mở PDF gốc ↗</a>}{exam.document?.[0]?.file_url&&!/\.pdf(?:[?#]|$)/i.test(exam.document[0].file_url)&&<span className="exam-verification">Chưa có link PDF trực tiếp đã xác minh</span>}
+
       </article>)}</div>:<div className="empty-state"><strong>Không tìm thấy đề thi phù hợp</strong>Thử bỏ bớt điều kiện lọc hoặc thay đổi từ khóa.</div>}
     {pageCount>1&&<nav className="pagination" aria-label="Phân trang">{page>1&&<Link href={query(page-1)}>← Trước</Link>}<span>Trang {page} / {pageCount}</span>{page<pageCount&&<Link href={query(page+1)}>Tiếp →</Link>}</nav>}
     <p className="back-link"><Link href="/">← Trở về trang chủ</Link></p>
