@@ -217,3 +217,23 @@ h1,h2,h3,h4,.hero h1,.section-heading h2,.page-intro h1{font-family:var(--font-h
   body{font-size:14px}
   .question-excerpt,.question-content,.statement-content,.solution-content{font-size:1.02em;line-height:1.8}
 }
+
+/* Readable line lengths and intentional breaks in long problem statements */
+.result-card-compact .question-excerpt{
+  display:block;
+  max-width:92ch;
+  width:100%;
+  margin:12px 0 14px;
+  color:#263b50;
+  font-size:15px;
+  line-height:1.95;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  text-wrap:pretty;
+}
+.statement-line{display:block;margin:0 0 5px}
+.statement-line:last-child{margin-bottom:0}
+@media(max-width:700px){
+ .result-card-compact .question-excerpt{max-width:100%;font-size:14px;line-height:1.85}
+}
