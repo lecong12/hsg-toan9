@@ -854,3 +854,16 @@ input,select,textarea,button{
 .topic-verified-list article>a{display:inline-block;color:var(--green);font-size:12px;font-weight:700;text-decoration:none}
 .topic-verified-list small{display:block;margin-top:7px;color:var(--muted);font-size:11px}
 @media(max-width:850px){.topic-detail-layout{grid-template-columns:1fr}.topic-detail-panel{padding:16px}}
+
+/* Keep the full desktop navigation on one line and give every item enough room. */
+.nav-wrap{width:min(1440px,calc(100% - 40px));gap:clamp(12px,1.8vw,26px)}
+.brand{flex:0 0 auto;white-space:nowrap}
+.nav-links{flex:1 1 auto;min-width:0;display:flex;flex-wrap:nowrap;white-space:nowrap;justify-content:flex-end;gap:clamp(9px,1.35vw,19px);font-size:clamp(11px,.9vw,13px)}
+.nav-links>a,.nav-links>button{flex:0 0 auto;white-space:nowrap}
+@media(max-width:1120px) and (min-width:761px){
+ .nav-wrap{width:calc(100% - 28px);gap:10px}
+ .brand{font-size:14px;gap:8px}
+ .brand-mark{width:36px;height:36px}
+ .brand small{font-size:8px}
+ .nav-links{gap:8px;font-size:10.5px}
+}
