@@ -9,7 +9,7 @@ type ExamDocument = {
   title: string;
   school_year: string | null;
   province: string | null;
-  document: { file_url: string | null; original_filename: string | null; verification_status: string | null }[];
+  document: { file_url: string | null; original_filename: string | null; verification_status: string | null } | { file_url: string | null; original_filename: string | null; verification_status: string | null }[] | null;
 };
 
 export default async function ExamDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -20,7 +20,7 @@ export default async function ExamDetailPage({ params }: { params: Promise<{ id:
     .eq("id", id).maybeSingle();
   if (error || !data) notFound();
   const exam = data as unknown as ExamDocument;
-  const document = exam.document?.[0];
+  const document = Array.isArray(exam.document) ? exam.document[0] : exam.document;
   const url = document?.file_url;
   const isPdf = !!url && url.toLowerCase().split("?")[0].endsWith(".pdf");
   return <main>
