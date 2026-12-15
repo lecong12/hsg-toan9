@@ -416,3 +416,33 @@ button.filter-reset:hover{text-decoration:underline;color:var(--green-2)}
 .route-loading-bar.card{height:116px;width:100%;border:1px solid var(--line);border-radius:13px}
 @keyframes route-shimmer{0%{background-position:100% 0}100%{background-position:0 0}}
 @media(prefers-reduced-motion:reduce){.route-loading-bar{animation:none}}
+
+
+/* Keep the document canvas and route fallbacks in the active theme during navigation. */
+html,
+body {
+  min-height: 100%;
+  background-color: var(--canvas);
+}
+html {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+.route-loading {
+  background: var(--canvas);
+}
+.route-loading-bar {
+  background: linear-gradient(
+    90deg,
+    var(--soft) 25%,
+    color-mix(in srgb, var(--surface) 72%, var(--soft)) 38%,
+    var(--soft) 63%
+  );
+  background-size: 400% 100%;
+}
+.route-loading-bar.card {
+  background-color: var(--surface);
+  border-color: var(--line);
+}

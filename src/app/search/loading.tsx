@@ -1,5 +1,10 @@
-// Keep the current search page visible while a client-side filter transition
-// fetches the updated Server Component payload.
 export default function SearchLoading() {
-  return null;
+  return (
+    <main className="route-loading" aria-label="Đang cập nhật kết quả" aria-busy="true">
+      <div className="route-loading-bar title" />
+      <div className="route-loading-bar wide" />
+      <div className="route-loading-bar card" />
+      <div className="route-loading-bar card" />
+    </main>
+  );
 }
