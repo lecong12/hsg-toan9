@@ -37,6 +37,7 @@ export default async function ExamDetailPage({ params }: { params: Promise<{ id:
     </div>
     <div className="document-toolbar">
       <Link className="back-link" href="/exams">← Quay lại danh sách đề thi</Link>
+      {examQuestions.length > 0 && <Link className="button-primary" href={"/solve/" + examQuestions[0].id}>Bắt đầu làm bài →</Link>}
       {url && <a className="exam-document-link" href={url} target="_blank" rel="noopener noreferrer">{isPdf ? "Mở PDF gốc ở tab mới ↗" : "Mở trang nguồn ↗"}</a>}
     </div>
     {url && isPdf ? <section className="document-viewer">
