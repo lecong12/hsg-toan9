@@ -14,8 +14,8 @@ const file=value("--file");
 if(!file) throw new Error("Thiếu --file <workbook.xlsx>.");
 const commit=flag("--commit");
 const wb=XLSX.read(readFileSync(file),{type:"buffer",cellDates:true});
-// Nhập 9 sheet dữ liệu; HuongDan chỉ là tài liệu hướng dẫn, không nhập vào CSDL.
-const sheets=["DeThi","BaiToan","BoDe","PhuongPhap","ChuyenDe","Nguon","NhatKy","DanhMuc","TaiLieuSoHoa"];
+// Nhập các sheet dữ liệu; HuongDan chỉ là tài liệu hướng dẫn, không nhập vào CSDL.
+const sheets=["DeThi","BaiToan","BoDe","PhuongPhap","ChuyenDe","Nguon","NhatKy","DanhMuc","TaiLieuSoHoa","TaiLieuThamKhao"];
 const missing=sheets.filter(s=>!wb.SheetNames.includes(s));
 if(missing.length) throw new Error("Thiếu sheet: "+missing.join(", "));
 const rows=(s:string):Row[]=>XLSX.utils.sheet_to_json<Row>(wb.Sheets[s],{defval:null,raw:false});
@@ -24,7 +24,7 @@ const str=(v:unknown):string|null=>v===null||v===undefined||String(v).trim()==="
 const dateOnly=(v:unknown):string|null=>{const value=str(v);if(!value)return null;const dmy=value.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(dmy)return `${dmy[3]}-${dmy[2].padStart(2,"0")}-${dmy[1].padStart(2,"0")}`;const iso=value.match(/^(\d{4}-\d{2}-\d{2})/);return iso?iso[1]:value;};
 const split=(v:unknown)=>[...new Set(String(v??"").split(/[;；,，|｜]/).map(x=>x.trim()).filter(Boolean))];
 const directPdfUrl=(row:Row):string|null=>{
-  const candidates=[str(row.NguonURL),str(row.GhiChu)].filter(Boolean) as string[];
+  const explicit=str(row.PDF_URL);if(explicit)return explicit;\n  const candidates=[str(row.NguonURL),str(row.GhiChu)].filter(Boolean) as string[];
   for(const candidate of candidates){
     const matches=candidate.match(/https?:\/\/[^\s"'<>|]+/g)??[];
     for(const raw of matches){
@@ -67,11 +67,12 @@ try {
 const sourceRows=data.Nguon.map(r=>({business_code:str(r.MaNguon),name:str(r.TenNguon)??String(r.MaNguon),source_type:str(r.LoaiNguon),organization:str(r.DonVi),url:str(r.URLGoc),scope:str(r.PhamVi),reliability:str(r.DoTinCay),checked_at:dateOnly(r.NgayKiemTra),notes:str(r.GhiChu),access_status:str(r.TrangThaiTruyCap),raw_data:r}));
 await upsert("sources",sourceRows);
 const sourceIds=new Map((await must(db.from("sources").select("id,business_code"))??[]).map((r:IdRow)=>[r.business_code,r.id]));
-const docs=data.DeThi.map(r=>({business_code:`DOC-${r.MaDe}`,source_id:sourceIds.get(str(r.MaNguon)??"")??null,title:str(r.TenKyThi)??String(r.MaDe),original_filename:str(r.TenTepGoc),file_url:directPdfUrl(r),page_count:Number(r.SoTrang)||null,collected_at:dateOnly(r.NgayThuThap),verification_status:str(r.TrangThaiKiemTra),notes:str(r.GhiChu),raw_data:r}));
+const docs=data.DeThi.map(r=>({business_code:`DOC-${r.MaDe}`,source_id:sourceIds.get(str(r.MaNguon)??"")??null,title:str(r.TenKyThi)??String(r.MaDe),original_filename:str(r.TenTepGoc),file_url:directPdfUrl(r),page_count:Number(r.SoTrang)||null,collected_at:dateOnly(r.NgayThuThap),verification_status:str(r.TrangThaiPDF)??str(r.TrangThaiKiemTra),notes:[str(r.GhiChu),str(r.GhiChuPDF)].filter(Boolean).join(" | ")||null,raw_data:r}));
 // Lưu từng tài liệu số hóa thành một document; toàn bộ nội dung từng trang nằm trong raw_data.pages.
 const ocrGroups=new Map<string,Row[]>();
 for(const page of data.TaiLieuSoHoa){const code=str(page.MaTaiLieu)??"UNKNOWN";ocrGroups.set(code,[...(ocrGroups.get(code)??[]),page]);}
-const ocrDocs=[...ocrGroups.entries()].map(([code,pages])=>({business_code:`OCR-${code}`,source_id:null,title:str(pages[0]?.TenTepGoc)??code,original_filename:str(pages[0]?.TenTepGoc),file_url:null,page_count:pages.length,collected_at:null,verification_status:"IMPORTED_FROM_WORKBOOK",notes:`Tài liệu số hóa ${code}; nội dung trích xuất theo từng trang được lưu trong raw_data.pages.`,raw_data:{MaTaiLieu:code,pages}}));
+const referenceByFilename=new Map(data.TaiLieuThamKhao.map(r=>[str(r.TenTepGoc)?.toLocaleLowerCase("vi-VN")??"",r]));
+const ocrDocs=[...ocrGroups.entries()].map(([code,pages])=>{const filename=str(pages[0]?.TenTepGoc);const ref=referenceByFilename.get(filename?.toLocaleLowerCase("vi-VN")??"");return {business_code:`OCR-${code}`,source_id:null,title:str(pages[0]?.TenTepGoc)??code,original_filename:filename,file_url:null,page_count:pages.length,collected_at:null,verification_status:"IMPORTED_FROM_WORKBOOK",notes:`Tài liệu số hóa ${code}; nội dung trích xuất theo từng trang được lưu trong raw_data.pages.`,raw_data:{MaTaiLieu:code,pages,document_type:ref?"REFERENCE":"DIGITIZED_SOURCE",reference_metadata:ref??null}};});
 await upsert("documents",[...docs,...ocrDocs]);
 const docIds=new Map((await must(db.from("documents").select("id,business_code"))??[]).map((r:IdRow)=>[r.business_code,r.id]));
 const examRows=data.DeThi.map(r=>({business_code:str(r.MaDe),title:str(r.TenKyThi)??String(r.MaDe),school_year:str(r.NamHoc),province:str(r.TinhThanh),exam_level:str(r.CapThi),organizer:str(r.DonViToChuc),subject:str(r.MonThi),duration:str(r.ThoiGianLamBai),score_scale:str(r.ThangDiem),exam_type:str(r.LoaiDe),source_id:sourceIds.get(str(r.MaNguon)??"")??null,document_id:docIds.get(`DOC-${r.MaDe}`)??null,collected_at:dateOnly(r.NgayThuThap),verification_status:str(r.TrangThaiKiemTra),notes:str(r.GhiChu),raw_data:r}));
