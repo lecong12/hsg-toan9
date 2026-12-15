@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "import:workbook": "tsx scripts/import-workbook.ts"
+    "import:workbook": "tsx scripts/import-workbook.ts",
+    "import": "npm run import:workbook --",
+    "import:verify": "npm run import:workbook --"
   },
   "dependencies": {
     "@supabase/ssr": "0.6.1",
