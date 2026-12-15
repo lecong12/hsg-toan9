@@ -7,7 +7,7 @@ export const metadata = {
   description: "Quản lý tài khoản, lưu bài giải và theo dõi tiến bộ."
 };
 
-export default async function AuthPage() {
+export default async function AuthPage({ searchParams }: { searchParams: Promise<{ oauth_error?: string }> }) {\n  const params = await searchParams;
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -37,7 +37,7 @@ export default async function AuthPage() {
         <h1>Tài khoản học sinh</h1>
         <p>Đăng nhập để lưu bài giải trên nhiều thiết bị, nộp bài và theo dõi kết quả luyện tập.</p>
       </div>
-      <AuthForm />
+      <AuthForm oauthError={params.oauth_error} />
     </main>
   );
 }
