@@ -40,18 +40,9 @@ main{width:min(1180px,calc(100% - 48px));margin:0 auto;padding:24px 0 56px}
 .section-desc{font-size:13px;color:var(--muted);margin:7px 0 0}
 .feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
 
-/* Balance seven homepage feature cards: center the final row of three */
-@media(min-width:1001px){
-  .feature-grid{grid-template-columns:repeat(12,minmax(0,1fr))}
-  .feature-grid>.feature-card{grid-column:span 3}
-  .feature-grid>.feature-card:nth-child(5){grid-column:2 / span 3}
-  .feature-grid>.feature-card:nth-child(6){grid-column:5 / span 3}
-  .feature-grid>.feature-card:nth-child(7){grid-column:8 / span 3}
-}
-@media(max-width:1000px){
-  .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .feature-grid>.feature-card{grid-column:auto}
-}
+/* Eight feature cards form a balanced 4 × 2 desktop grid. */
+@media(min-width:1001px){.feature-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.feature-grid>.feature-card{grid-column:auto}}
+@media(max-width:1000px){.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feature-grid>.feature-card{grid-column:auto}}
 
 .feature-card{background:white;border:1px solid var(--line);border-radius:16px;padding:24px;min-height:190px;transition:transform .2s,border-color .2s,box-shadow .2s}
 .feature-card:hover{transform:translateY(-3px);border-color:#b9d9cf;box-shadow:var(--shadow)}
@@ -801,3 +792,26 @@ input,select,textarea,button{
 .principle-no-questions{padding:14px;border:1px dashed var(--line);border-radius:10px}
 .principle-no-questions p{margin:0 0 8px;font-size:13px;line-height:1.7;color:var(--muted)}
 .principle-no-questions a{font-size:13px;font-weight:700;color:var(--green)}
+
+/* Knowledge handbook */
+.handbook-intro{margin:0 0 18px;padding:16px 19px;border:1px solid color-mix(in srgb,var(--green) 28%,var(--line));border-radius:13px;background:var(--soft);color:var(--ink)}
+.handbook-intro strong{color:var(--green);font-size:14px}
+.handbook-intro p{margin:6px 0 0;font-size:13px;line-height:1.75;color:var(--muted)}
+.handbook-intro a,.handbook-actions a{color:var(--green);font-weight:700;text-decoration:none}
+.handbook-toolbar{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 22px;color:var(--muted);font-size:12px}
+.handbook-group{margin:0 0 30px}
+.handbook-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.handbook-card{min-width:0;padding:19px;border:1px solid var(--line);border-radius:15px;background:var(--card,var(--surface));color:var(--ink)}
+.handbook-card-top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.handbook-card h3{font-family:Literata,Georgia,serif;font-size:19px;line-height:1.4;margin:12px 0 8px;color:var(--ink)}
+.handbook-card>p{font-size:13px;line-height:1.75;color:var(--muted)}
+.handbook-formulas{display:grid;gap:6px;margin:13px 0;padding:12px 14px;border-radius:10px;background:var(--soft);font-size:14px;color:var(--ink);overflow-x:auto}
+.handbook-card h4{font-size:13px;margin:14px 0 6px;color:var(--green)}
+.handbook-card ul{padding-left:19px;margin:6px 0;color:var(--muted);font-size:13px;line-height:1.75}
+.handbook-card li{padding-left:3px;margin:4px 0}
+.handbook-example{margin-top:13px;padding:12px 14px;border-left:3px solid var(--green);background:var(--soft);border-radius:0 9px 9px 0}
+.handbook-example strong{font-size:12px;color:var(--green)}
+.handbook-example p{font-size:13px;line-height:1.7;margin:5px 0 0;color:var(--ink)}
+.handbook-warning{font-size:12px!important;color:var(--muted)!important}
+.handbook-actions{margin-top:14px;padding-top:11px;border-top:1px solid var(--line);font-size:12px}
+@media(max-width:760px){.handbook-grid{grid-template-columns:1fr}.handbook-card{padding:16px}}
