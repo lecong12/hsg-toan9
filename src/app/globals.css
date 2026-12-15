@@ -368,3 +368,6 @@ body{background:var(--canvas);color:var(--ink);transition:background-color .2s,c
 .question-excerpt .statement-line{display:block;margin:.18rem 0}
 .question-excerpt .math-block{margin:.35rem 0}
 .normalized-detail .math-block{margin:.5rem 0}
+
+.question-rendered{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9}
+.question-rendered .math-text-plain{white-space:pre-wrap}
