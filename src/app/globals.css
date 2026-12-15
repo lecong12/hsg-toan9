@@ -316,3 +316,46 @@ body{background:var(--canvas);color:var(--ink);transition:background-color .2s,c
 .theme-toggle:hover{border-color:var(--green);background:var(--mint)}
 .theme-toggle>span:first-child{font-size:17px;line-height:1}
 @media(max-width:760px){.theme-toggle{padding:6px 8px}.theme-toggle-label{display:none}}
+
+
+/* Dark-mode contrast corrections: keep all question text readable */
+:root[data-theme="dark"] .result-card-compact .question-excerpt,
+:root[data-theme="dark"] .result-card p,
+:root[data-theme="dark"] .result-card .normalized-detail p,
+:root[data-theme="dark"] .result-card .result-more-content,
+:root[data-theme="dark"] .result-card .result-more-content p{
+  color:#e7eef7 !important;
+}
+:root[data-theme="dark"] .result-primary-meta,
+:root[data-theme="dark"] .result-primary-meta span,
+:root[data-theme="dark"] .result-secondary-meta,
+:root[data-theme="dark"] .result-summary,
+:root[data-theme="dark"] .result-toolbar .muted{
+  color:#b8c7d8 !important;
+}
+:root[data-theme="dark"] .result-card{
+  background:#172635;
+  border-color:#34495d;
+}
+:root[data-theme="dark"] .result-card:hover{
+  border-color:#4b8c7a;
+  box-shadow:0 8px 22px rgba(0,0,0,.22);
+}
+:root[data-theme="dark"] .result-index{
+  background:#26394a;
+  color:#d0dce8;
+}
+:root[data-theme="dark"] .status-draft{
+  background:#4b3b1d;
+  color:#ffe2a0;
+}
+:root[data-theme="dark"] .status-published{
+  background:#174536;
+  color:#a9f0d1;
+}
+:root[data-theme="dark"] .result-card-footer{
+  border-color:#34495d;
+}
+:root[data-theme="dark"] .result-primary-meta span+span:before{
+  background:#71869b;
+}
