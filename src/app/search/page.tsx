@@ -64,8 +64,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const examIds=[...new Set(results.map(x=>x.source_exam_id).filter((v):v is string=>!!v))];
   const examPdfRows=examIds.length?await supabase.from("exams")
     .select("id,document:documents(file_url)").in("id",examIds):{data:[]};
-  const pdfByExam=new Map<string,string|null>(((examPdfRows.data??[]) as {id:string;document:{file_url:string|null}[]|null}[]).map((exam)=>[
-    exam.id,(exam.document??[]).map((doc:{file_url:string|null})=>doc.file_url)
+  const pdfByExam=new Map<string,string|null>(((examPdfRows.data??[]) as {id:string;document:{file_url:string|null}|{file_url:string|null}[]|null}[]).map((exam)=>[
+    exam.id,(Array.isArray(exam.document)?exam.document:exam.document?[exam.document]:[])
+      .map((doc:{file_url:string|null})=>doc.file_url)
       .find((url:string|null):url is string=>!!url && /\.pdf(?:[?#]|$)/i.test(url))??null
   ] as const));
   const query=(next:number)=>{const params=new URLSearchParams();for(const [k,v] of Object.entries({q,province,year,topic,type,difficulty,verification,digitization}))if(v)params.set(k,v);params.set("page",String(next));return "/search?"+params.toString();};
