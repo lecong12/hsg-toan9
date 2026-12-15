@@ -13,7 +13,7 @@ function getThemeSnapshot(): Theme {
 }
 
 function getServerThemeSnapshot(): Theme {
-  return "light";
+  return "dark";
 }
 
 function subscribeToThemeChange(onChange: () => void): () => void {
