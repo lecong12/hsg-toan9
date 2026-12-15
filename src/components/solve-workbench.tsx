@@ -8,6 +8,7 @@ export default function SolveWorkbench({questionId,questionCode,statement}:Props
  const [answer,setAnswer]=useState("");const [userReady,setUserReady]=useState(false);const [signedIn,setSignedIn]=useState(false);
  const [attemptId,setAttemptId]=useState<string|null>(null);const [submitted,setSubmitted]=useState(false);const [saving,setSaving]=useState(false);
  const [savedAt,setSavedAt]=useState("");const [message,setMessage]=useState("");const [aiOutput,setAiOutput]=useState("");const [aiBusy,setAiBusy]=useState(false);
+ const [gradeBusy,setGradeBusy]=useState(false);const [gradeError,setGradeError]=useState("");const [gradeResult,setGradeResult]=useState<{score:number;max_score:number;confidence:number;feedback:string;criteria:{rubric_id:string;rubric_version:number;criteria:{criterion_id:string;criterion_name:string;points_awarded:number;max_points:number;assessment:string;evidence:string}[];step_comments:{step_number:number;status:string;comment:string;correction:string;points_awarded:number}[];strengths:string[];improvements:string[];suggested_solution:string};created_at:string}|null>(null);
  const editorRef=useRef<HTMLTextAreaElement>(null);const livePreviewRef=useRef<HTMLDivElement>(null);const draftKey="hsg-practice-draft-"+questionId;
  useEffect(()=>{
   try{const draft=localStorage.getItem(draftKey);if(draft){const restored=JSON.parse(draft).answer??"";Promise.resolve().then(()=>setAnswer(restored));}}catch{}
@@ -51,6 +52,16 @@ export default function SolveWorkbench({questionId,questionCode,statement}:Props
    const data=await response.json();if(!response.ok)throw new Error(data.error??"Không thể nộp bài.");setSubmitted(true);localStorage.removeItem(draftKey);setMessage("Đã nộp bài thành công. Bài làm đã được lưu vào lịch sử luyện tập.");
   }catch(error){setMessage(error instanceof Error?error.message:"Không thể nộp bài.");}finally{setSaving(false);}
  }
+ async function gradeAnswer(id:string){
+  setGradeBusy(true);setGradeError("");setGradeResult(null);setMessage("");
+  try{
+   const response=await fetch("/api/grade",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({attemptId:id})});
+   const data=await response.json();
+   if(!response.ok)throw new Error(data.error??"Không thể chấm bài.");
+   setGradeResult(data.result);
+  }catch(error){setGradeError(error instanceof Error?error.message:"Có lỗi khi chấm bài.");}
+  finally{setGradeBusy(false);}
+ }
  async function askAI(mode:"hint"|"review"|"solution"){
   if(!signedIn){window.location.assign("/auth?next="+encodeURIComponent("/solve/"+questionId));return;}
   setAiBusy(true);setAiOutput("");setMessage("");
@@ -79,6 +90,17 @@ export default function SolveWorkbench({questionId,questionCode,statement}:Props
     </div>
     <div className="solve-preview"><div className="solve-preview-title">Xem trước lời giải</div>{answer.trim()?<MathText content={answer}/>:<span className="muted">Công thức và nội dung sẽ hiển thị tại đây.</span>}</div>
     <div className="solve-actions"><button type="button" className="solve-secondary" onClick={saveToAccount} disabled={saving||submitted}>{saving?"Đang lưu…":"Lưu bài"}</button><button type="button" className="button-primary" onClick={submitAnswer} disabled={saving||submitted}>{submitted?"Đã nộp bài":"Nộp bài"}</button></div>
+    {submitted&&attemptId&&<div className="grade-request"><button type="button" className="button-primary" onClick={()=>gradeAnswer(attemptId)} disabled={gradeBusy}>{gradeBusy?"AI đang chấm từng bước…":"✦ Chấm bài bằng AI"}</button><p>AI đối chiếu bài làm với barem đã được duyệt. Điểm AI là kết quả tham khảo, giáo viên có thể xác nhận hoặc điều chỉnh.</p></div>}
+    {gradeError&&<p className="solve-message" role="alert">{gradeError}</p>}
+    {gradeResult&&<section className="ai-grade-result" aria-live="polite">
+      <div className="ai-grade-score"><div><span>Điểm AI đề xuất</span><strong>{gradeResult.score.toLocaleString("vi-VN")} / {gradeResult.max_score.toLocaleString("vi-VN")}</strong><small>Độ tin cậy: {Math.round(gradeResult.confidence*100)}% · Chưa phải điểm chính thức</small></div></div>
+      <h3>Nhận xét chung</h3><p>{gradeResult.feedback}</p>
+      <h3>Điểm theo barem</h3><div className="ai-grade-criteria">{gradeResult.criteria.criteria.map(item=><article key={item.criterion_id}><div className="ai-grade-criterion-head"><strong>{item.criterion_name}</strong><b>{item.points_awarded} / {item.max_points}</b></div><p>{item.assessment}</p><small>Bằng chứng: {item.evidence}</small></article>)}</div>
+      <h3>Nhận xét từng bước</h3><div className="ai-grade-steps">{gradeResult.criteria.step_comments.map((step,index)=><article key={index}><div><strong>Bước {step.step_number}</strong><span className={"grade-step-status "+step.status}>{step.status==="correct"?"Đúng":step.status==="partially_correct"?"Đúng một phần":step.status==="incorrect"?"Chưa đúng":step.status==="missing"?"Thiếu":"Chưa rõ"}</span><b>{step.points_awarded} điểm</b></div><p>{step.comment}</p>{step.correction&&<small>Gợi ý sửa: {step.correction}</small>}</article>)}</div>
+      {gradeResult.criteria.strengths.length>0&&<><h3>Điểm mạnh</h3><ul>{gradeResult.criteria.strengths.map((item,i)=><li key={i}>{item}</li>)}</ul></>}
+      {gradeResult.criteria.improvements.length>0&&<><h3>Cần cải thiện</h3><ul>{gradeResult.criteria.improvements.map((item,i)=><li key={i}>{item}</li>)}</ul></>}
+      {gradeResult.criteria.suggested_solution&&<details className="grade-solution"><summary>Xem lời giải tham khảo</summary><MathText content={gradeResult.criteria.suggested_solution}/></details>}
+    </section>}
     {!userReady?<p className="solve-auth-note">Đang kiểm tra tài khoản…</p>:!signedIn?<p className="solve-auth-note">Đang làm ở chế độ khách. <Link href={"/auth?next="+encodeURIComponent("/solve/"+questionId)}>Đăng nhập</Link> để đồng bộ, sử dụng AI và nộp bài.</p>:null}
     {message&&<p className="solve-message" role="status">{message}</p>}
    </section>
