@@ -120,7 +120,7 @@
 
 
 /* Global in-app back navigation */
-.global-backbar{width:min(1180px,calc(100% - 40px));margin:12px auto 0;display:flex;align-items:center;min-height:34px}
+.global-backbar{width:min(1180px,calc(100% - 40px));margin:6px auto 0;display:flex;align-items:center;min-height:30px}
 .global-back-button{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--muted);font:inherit;font-size:13px;font-weight:650;cursor:pointer;transition:color .15s,border-color .15s,background .15s}
 .global-back-button span{font-size:19px;line-height:1;color:var(--green)}
 .global-back-button:hover{color:var(--ink);border-color:var(--green);background:var(--mint)}
