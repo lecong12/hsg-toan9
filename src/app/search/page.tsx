@@ -95,6 +95,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <div className="result-identity"><span className="result-index">{(page-1)*pageSize+index+1}</span><span className="result-code">{x.business_code}{x.question_number?" · Câu "+x.question_number:""}</span></div>
           <span className={x.publication_status==="PUBLISHED"?"status-published":"status-draft"}>{x.publication_status==="PUBLISHED"?"Đã công bố":"Bản ghi tham khảo"}</span>
         </div>
+        {x.source_exam_id&&pdfByExam.get(x.source_exam_id)&&<a className="exam-document-link exam-document-link-primary" href={pdfByExam.get(x.source_exam_id)!} target="_blank" rel="noopener noreferrer">▤ Mở PDF đề thi gốc ↗</a>}
         <div className="question-excerpt">{formatStatement(x.normalized_statement||x.original_statement||"Chưa có nguyên văn đề.")}</div>
         <div className="result-primary-meta">
           {[x.province,x.school_year&&"Năm học "+x.school_year,x.topic,x.problem_type].filter(Boolean).map((v,i)=><span key={i}>{v}</span>)}
@@ -111,7 +112,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               {x.source_description&&<p><strong>Nguồn:</strong> {x.source_description}</p>}
               {x.notes&&<p><strong>Ghi chú:</strong> {x.notes}</p>}
             </div></details>
-            {x.source_exam_id&&pdfByExam.get(x.source_exam_id)&&<a className="exam-document-link" href={pdfByExam.get(x.source_exam_id)!} target="_blank" rel="noopener noreferrer">Mở PDF gốc ↗</a>}
+
           </div>
         </div>
       </article>)}
