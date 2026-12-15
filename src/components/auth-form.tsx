@@ -4,6 +4,18 @@ import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 function safeNext(value: string | null) { return value && value.startsWith("/") && !value.startsWith("//") ? value : "/practice"; }
+function getPublicOrigin() {
+  const configuredOrigin = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configuredOrigin) {
+    try {
+      const parsed = new URL(configuredOrigin);
+      if (!["localhost", "127.0.0.1", "0.0.0.0"].includes(parsed.hostname)) return parsed.origin;
+    } catch {
+      // Ignore invalid configuration and use the production fallback.
+    }
+  }
+  return process.env.NODE_ENV === "production" ? "https://hsg-toan9.onrender.com" : window.location.origin;
+}
 export default function AuthForm() {
   const router=useRouter();
   const [mode,setMode]=useState<"signin"|"signup">("signin");
@@ -14,7 +26,7 @@ export default function AuthForm() {
     const supabase=createSupabaseBrowserClient();const next=safeNext(new URLSearchParams(window.location.search).get("next"));
     try {
       if(mode==="signup") {
-        const {data,error:authError}=await supabase.auth.signUp({email:email.trim(),password,options:{data:{display_name:name.trim()},emailRedirectTo:window.location.origin+"/auth/callback?next="+encodeURIComponent(next)}});
+        const {data,error:authError}=await supabase.auth.signUp({email:email.trim(),password,options:{data:{display_name:name.trim()},emailRedirectTo:getPublicOrigin()+"/auth/callback?next="+encodeURIComponent(next)}});
         if(authError) throw authError;
         if(data.session){router.push(next);router.refresh();} else setMessage("Tài khoản đã được tạo. Hãy kiểm tra email để xác nhận, sau đó đăng nhập.");
       } else {
@@ -31,7 +43,7 @@ export default function AuthForm() {
     try {
       const {error:authError}=await supabase.auth.signInWithOAuth({
         provider:"google",
-        options:{redirectTo:window.location.origin+"/auth/callback?next="+encodeURIComponent(next)}
+        options:{redirectTo:getPublicOrigin()+"/auth/callback?next="+encodeURIComponent(next)}
       });
       if(authError) throw authError;
     } catch(caught) {
