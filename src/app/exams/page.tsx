@@ -25,19 +25,19 @@ export default async function ExamsPage({searchParams}:{searchParams:Promise<{
   const examsPromise=supabase.from("exams")
     .select("id,business_code,title,school_year,province,exam_level,organizer,exam_type,duration,verification_status,publication_status,document:documents(file_url,original_filename),source:sources(url)")
     .order("school_year",{ascending:false}).order("province",{ascending:true}).range(0,1999);
-  const [examsResult,provinceRows,yearRows,levelRows,kindRows,verificationRows]=await Promise.all([
+  const [examsResult,filterRows]=await Promise.all([
     examsPromise,
-    supabase.from("exams").select("province").not("province","is",null).order("province").range(0,1999),
-    supabase.from("exams").select("school_year").not("school_year","is",null).order("school_year").range(0,1999),
-    supabase.from("exams").select("exam_level").not("exam_level","is",null).order("exam_level").range(0,1999),
-    supabase.from("exams").select("exam_type").not("exam_type","is",null).order("exam_type").range(0,1999),
-    supabase.from("exams").select("verification_status").not("verification_status","is",null).order("verification_status").range(0,1999)
+    supabase.from("exams")
+      .select("province,school_year,exam_level,exam_type,verification_status")
+      .range(0,1999)
   ]);
   const {data,error}=examsResult;
   const all=(data??[]) as Exam[];
-  const provinces=unique((provinceRows.data??[]).map(x=>x.province)),years=unique((yearRows.data??[]).map(x=>x.school_year));
-  const levels=unique((levelRows.data??[]).map(x=>x.exam_level)),kinds=unique((kindRows.data??[]).map(x=>x.exam_type));
-  const verifications=unique((verificationRows.data??[]).map(x=>x.verification_status));
+  // Một truy vấn danh mục thay cho năm truy vấn riêng biệt.
+  const filterData=filterRows.data??[];
+  const provinces=unique(filterData.map(x=>x.province)),years=unique(filterData.map(x=>x.school_year));
+  const levels=unique(filterData.map(x=>x.exam_level)),kinds=unique(filterData.map(x=>x.exam_type));
+  const verifications=unique(filterData.map(x=>x.verification_status));
   const terms=norm(q).split(/\s+/).filter(Boolean);
   const filtered=all.filter(x=>{
     const haystack=norm([x.business_code,x.title,x.organizer,x.province,x.school_year,x.exam_level,x.exam_type,x.duration,x.verification_status,x.publication_status,(Array.isArray(x.document)?x.document[0]:x.document)?.original_filename].join(" "));
