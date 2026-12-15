@@ -237,3 +237,38 @@ h1,h2,h3,h4,.hero h1,.section-heading h2,.page-intro h1{font-family:var(--font-h
 @media(max-width:700px){
  .result-card-compact .question-excerpt{max-width:100%;font-size:14px;line-height:1.85}
 }
+
+/* Content-first question cards: compress metadata, give the statement the space */
+.result-card-compact{padding:13px 17px 11px}
+.result-card-compact .result-topline{min-height:22px;margin-bottom:2px}
+.result-card-compact .question-excerpt{
+  max-width:100%;
+  margin:8px 0 10px;
+  font-size:15px;
+  line-height:1.85;
+}
+.result-primary-meta{
+  gap:3px 9px;
+  flex-wrap:wrap;
+  font-size:9px;
+  line-height:1.35;
+  color:#7b8795;
+}
+.result-primary-meta span+span:before{margin-right:7px}
+.result-card-footer{
+  justify-content:flex-end;
+  gap:6px;
+  margin-top:7px;
+  padding-top:6px;
+  border-top:1px solid #f0f3f5;
+}
+.result-actions{gap:7px 12px;font-size:10px}
+.result-actions summary{font-size:10px}
+.result-actions .exam-document-link{padding:4px 8px;font-size:10px}
+.result-more-content{font-size:11px}
+@media(max-width:600px){
+ .result-card-compact{padding:11px 12px 9px}
+ .result-card-compact .question-excerpt{font-size:14px;line-height:1.8;margin:7px 0 9px}
+ .result-primary-meta{font-size:9px;gap:3px 7px}
+ .result-card-footer{margin-top:6px;padding-top:5px}
+}
