@@ -117,3 +117,12 @@
 .exam-question-card .question-excerpt{margin:10px 0 14px;line-height:1.9}
 @media(max-width:850px){.practice-entry-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.practice-entry-grid{grid-template-columns:1fr;gap:11px}.practice-entry-card{min-height:0;padding:18px}.practice-entry-card h2{font-size:17px}.exam-question-card{padding:14px}}
+
+
+/* Global in-app back navigation */
+.global-backbar{width:min(1180px,calc(100% - 40px));margin:12px auto 0;display:flex;align-items:center;min-height:34px}
+.global-back-button{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--muted);font:inherit;font-size:13px;font-weight:650;cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+.global-back-button span{font-size:19px;line-height:1;color:var(--green)}
+.global-back-button:hover{color:var(--ink);border-color:var(--green);background:var(--mint)}
+.global-back-button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(max-width:600px){.global-backbar{width:calc(100% - 28px);margin-top:9px}.global-back-button{padding:7px 10px}}
