@@ -33,7 +33,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const supabase=await createSupabaseServerClient();
   // Khởi chạy đồng thời dữ liệu chính và các danh mục lọc để tránh waterfall truy vấn.
   let questionsQuery=supabase.from("questions")
-    .select("id,business_code,original_statement,normalized_statement,topic,problem_type,publication_status,source_exam_id,school_year,province,question_number,workbook_method,workbook_set,source_description,notes,solutions(content,origin,verification_status,source_description,is_preferred)",{count:"exact"});
+    .select("id,business_code,original_statement,normalized_statement,topic,problem_type,publication_status,source_exam_id,school_year,province,question_number,workbook_method,workbook_set,source_description,notes,solutions(content,origin,verification_status,source_description,is_preferred)",{count:"estimated"});
   // Áp dụng các bộ lọc cấu trúc ngay tại PostgreSQL, tránh tải dữ liệu không liên quan về máy chủ Next.js.
   if(province) questionsQuery=questionsQuery.eq("province",province);
   if(year) questionsQuery=questionsQuery.eq("school_year",year);
@@ -78,7 +78,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         {select("year","Năm học",years,year)}
         {select("topic","Chủ đề",topics,topic)}
         {select("type","Dạng toán",types,type)}
-        <div className="filter-actions"><button className="search-submit" type="submit">⌕ Tìm kiếm</button><Link className="filter-reset" href="/search">↺ Xóa bộ lọc</Link></div>
+        <div className="filter-actions"><button className="search-submit" type="submit">⌕ Tìm kiếm</button><Link className="filter-reset" href="/search" prefetch={true}>↺ Xóa bộ lọc</Link></div>
       </form>
     </section>
     {error?<div className="empty-state"><strong>Không thể tải dữ liệu tìm kiếm</strong>Kiểm tra kết nối hoặc quyền đọc bảng questions trên Supabase.</div>:<>
