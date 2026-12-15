@@ -77,18 +77,7 @@ const setIds=new Map((await must(db.from("question_sets").select("id,business_co
 const questionRows=data.BaiToan.map(r=>({business_code:str(r.MaBai),original_statement:str(r.DeBaiNguyenGoc)??"",normalized_statement:str(r.DeBaiChuanHoa),source_exam_id:examIds.get(str(r.MaDeNguon)??"")??null,question_number:str(r.CauSo),school_year:str(r.NamHoc),province:str(r.TinhThanh),topic:str(r.ChuDe),problem_type:str(r.DangToan),difficulty:str(r.DoKho),workbook_method:str(r.PhuongPhap),workbook_set:str(r.BoDe),verification_status:str(r.TrangThaiKiemChung),source_description:str(r.Nguon),notes:str(r.GhiChu),digitization_status:str(r.TrangThaiSoHoa),solution_document:str(r.TaiLieuLoiGiai),raw_data:r}));
 await upsert("questions",questionRows);
 const questionIds=new Map((await must(db.from("questions").select("id,business_code"))??[]).map((r:IdRow)=>[r.business_code,r.id]));
-const currentQuestionIds=[...questionIds.values()];
-const currentSetIds=[...setIds.values()];
-if(currentQuestionIds.length){
-  for(const table of ["exam_questions","question_topics","question_methods"]) {
-    const {error}=await db.from(table).delete().in("question_id",currentQuestionIds);
-    if(error)throw error;
-  }
-}
-if(currentSetIds.length){
-  const {error}=await db.from("question_set_questions").delete().in("question_set_id",currentSetIds);
-  if(error)throw error;
-}
+// Giữ nguyên các liên kết hiện có; chỉ upsert các liên kết đã chuẩn hóa để tránh mất dữ liệu nếu import lỗi giữa chừng.
 const solutionRows=data.BaiToan.filter(r=>str(r.LoiGiai)).map(r=>({question_id:questionIds.get(str(r.MaBai)??""),origin:"WORKBOOK",content:str(r.LoiGiai),verification_status:str(r.TrangThaiKiemChung),source_description:str(r.Nguon),is_preferred:true})).filter(r=>r.question_id);
 for(let i=0;i<solutionRows.length;i+=100)await must(db.from("solutions").upsert(solutionRows.slice(i,i+100),{onConflict:"question_id,origin,content"}));
 const linkRows=(table:string,records:Row[],conflict:string)=>upsert(table,records,conflict);
