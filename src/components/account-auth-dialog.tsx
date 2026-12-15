@@ -32,9 +32,7 @@ export default function AccountAuthDialog({ onClose }: { onClose: () => void }) 
       if (event.key === "Escape") onClose();
     }
     window.addEventListener("keydown", onKeyDown);
-    if (!mounted) return null;
-
-  return createPortal(() => window.removeEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
   async function signInGoogle() {
@@ -62,7 +60,9 @@ export default function AccountAuthDialog({ onClose }: { onClose: () => void }) 
     router.refresh();
   }
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <div className="account-auth-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <section className="account-auth-dialog" role="dialog" aria-modal="true" aria-labelledby="account-auth-title">
         <button type="button" className="account-auth-close" onClick={onClose} aria-label="Đóng cửa sổ">×</button>
@@ -80,6 +80,7 @@ export default function AccountAuthDialog({ onClose }: { onClose: () => void }) 
         {emailMode && <AuthForm hideGoogle nextPath={pathname ?? "/"} onSuccess={completeLogin} />}
         <p className="auth-note">Bạn có thể tiếp tục xem Kho đề mà không cần đăng nhập.</p>
       </section>
-    </div>
-  ), document.body);
+    </div>,
+    document.body
+  );
 }
