@@ -3,7 +3,7 @@
 ## Tệp nguồn
 `NganHang_HSG_Toan9_so_hoa_dot1.xlsx`
 
-Workbook có đúng 8 sheet. Importer đọc tiêu đề thực tế và giữ nguyên toàn bộ hàng nguồn trong cột `raw_data` để không mất trường chưa được chuẩn hóa.
+Workbook v3.8 có 12 sheet. Importer nhập 10 sheet dữ liệu nghiệp vụ, `TaiLieuSoHoa` và `TaiLieuThamKhao`; `TongQuan_v3_8` và `HuongDan` là sheet tổng quan/hướng dẫn, không nhập vào CSDL. Importer đọc tiêu đề thực tế và giữ nguyên toàn bộ hàng nguồn trong cột `raw_data` để không mất trường chưa được chuẩn hóa.
 
 ## Kiểm tra trước khi nhập
 ```bash
