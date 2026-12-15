@@ -932,3 +932,15 @@ input,select,textarea,button{
 .stats-grid .stat-label{font-size:11px;line-height:1.4;margin-top:3px}
 @media(max-width:1000px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0 30px}.stats-grid .stat-card{padding:11px 10px;gap:9px;border-radius:12px}.stats-grid .stat-icon{width:32px;height:32px;flex:0 0 32px;font-size:15px}.stats-grid .stat-number{font-size:20px!important}.stats-grid .stat-label{font-size:10px;line-height:1.3;overflow-wrap:anywhere}}
+
+/* Mobile readability: enlarge feature-card copy, trust note and footer text. */
+@media(max-width:760px){
+  .feature-card{padding:24px 20px;border-radius:17px}
+  .feature-icon{width:48px;height:48px;font-size:22px;margin-bottom:18px}
+  .feature-card h3{font-size:19px;line-height:1.45;margin-bottom:9px}
+  .feature-card p{font-size:15px;line-height:1.75}
+  .feature-arrow{font-size:14px;line-height:1.5;margin-top:17px}
+  .trust-strip{font-size:14px;line-height:1.75;padding:17px 16px;gap:11px}
+  .trust-icon{font-size:20px;flex:0 0 auto}
+  .footer-inner{font-size:13px;line-height:1.7;flex-direction:column;gap:7px;padding:22px 0}
+}
