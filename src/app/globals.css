@@ -916,3 +916,10 @@ input,select,textarea,button{
  .direct-search-tools .filter-actions{flex-wrap:wrap}
  .search-page-direct .result-toolbar{gap:2px}
 }
+
+/* Phone header: align the complete navigation group to the left. */
+@media(max-width:760px){
+  .nav-wrap{justify-content:flex-start}
+  .mobile-navigation{margin-left:0;justify-content:flex-start;flex:0 0 auto}
+  .mobile-menu-panel{left:0;right:auto}
+}
