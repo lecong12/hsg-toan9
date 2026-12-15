@@ -8,7 +8,7 @@ export default function SolveWorkbench({questionId,questionCode,statement}:Props
  const [answer,setAnswer]=useState("");const [userReady,setUserReady]=useState(false);const [signedIn,setSignedIn]=useState(false);
  const [attemptId,setAttemptId]=useState<string|null>(null);const [submitted,setSubmitted]=useState(false);const [saving,setSaving]=useState(false);
  const [savedAt,setSavedAt]=useState("");const [message,setMessage]=useState("");const [aiOutput,setAiOutput]=useState("");const [aiBusy,setAiBusy]=useState(false);
- const editorRef=useRef<HTMLTextAreaElement>(null);const draftKey="hsg-practice-draft-"+questionId;
+ const editorRef=useRef<HTMLTextAreaElement>(null);const livePreviewRef=useRef<HTMLDivElement>(null);const draftKey="hsg-practice-draft-"+questionId;
  useEffect(()=>{
   try{const draft=localStorage.getItem(draftKey);if(draft){const restored=JSON.parse(draft).answer??"";Promise.resolve().then(()=>setAnswer(restored));}}catch{}
   let active=true;createSupabaseBrowserClient().auth.getUser().then(({data})=>{if(active){setSignedIn(!!data.user);setUserReady(true);}});
@@ -73,7 +73,10 @@ export default function SolveWorkbench({questionId,questionCode,statement}:Props
      <button type="button" onClick={()=>insertText("\\leq ")} title="Nhỏ hơn hoặc bằng">≤</button>
      <button type="button" onClick={()=>insertText("\\Rightarrow ")} title="Suy ra">⇒</button>
     </div>
-    <textarea ref={editorRef} className="solve-textarea" value={answer} onChange={e=>setAnswer(e.target.value)} disabled={submitted} placeholder={"Trình bày lời giải theo từng bước…\n\nCó thể nhập công thức LaTeX, ví dụ: \\(x^2-5x+6=0\\)."} spellCheck={false}/>
+    <div className="solve-live-editor">
+     <div ref={livePreviewRef} className="solve-live-preview" aria-hidden="true">{answer ? <MathText content={answer}/> : <span className="solve-live-placeholder">Trình bày lời giải theo từng bước…\n\nCó thể nhập công thức LaTeX, ví dụ: \\(x^2-5x+6=0\\).</span>}</div>
+     <textarea ref={editorRef} className="solve-textarea solve-textarea-overlay" value={answer} onChange={e=>setAnswer(e.target.value)} onScroll={e=>{if(livePreviewRef.current)livePreviewRef.current.scrollTop=e.currentTarget.scrollTop;}} disabled={submitted} placeholder="" spellCheck={false} aria-label="Nhập lời giải; công thức được hiển thị trực tiếp"/>
+    </div>
     <div className="solve-preview"><div className="solve-preview-title">Xem trước lời giải</div>{answer.trim()?<MathText content={answer}/>:<span className="muted">Công thức và nội dung sẽ hiển thị tại đây.</span>}</div>
     <div className="solve-actions"><button type="button" className="solve-secondary" onClick={saveToAccount} disabled={saving||submitted}>{saving?"Đang lưu…":"Lưu bài"}</button><button type="button" className="button-primary" onClick={submitAnswer} disabled={saving||submitted}>{submitted?"Đã nộp bài":"Nộp bài"}</button></div>
     {!userReady?<p className="solve-auth-note">Đang kiểm tra tài khoản…</p>:!signedIn?<p className="solve-auth-note">Đang làm ở chế độ khách. <Link href={"/auth?next="+encodeURIComponent("/solve/"+questionId)}>Đăng nhập</Link> để đồng bộ, sử dụng AI và nộp bài.</p>:null}
