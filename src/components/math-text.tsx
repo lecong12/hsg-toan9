@@ -35,30 +35,33 @@ export default function MathText({ content }: { content: string | null | undefin
   if (!content) return null;
   let key = 0;
   const nextKey = () => key++;
-  const markers = [...content.matchAll(SUBPART_PATTERN)];
-  if (!markers.length) return <>{renderMathSegments(content, nextKey)}</>;
+  const normalized = content.replace(/\\r\\n?/g, "\\n").trim();
+  // Separate genuine paragraphs and numbered/bulleted solution steps, while
+  // preserving the original wording and all math source.
+  const blocks = normalized.split(/\\n[ \\t]*\\n+|(?=^\\s*(?:(?:Bước\\s*)?\\d+[.)]|[-•]\\s+))/gim).filter((block) => block.trim());
+  return <div className="math-text-content">
+    {blocks.map((block) => {
+      const markers = [...block.matchAll(SUBPART_PATTERN)];
+      if (!markers.length) return <p className="math-text-paragraph" key={nextKey()}>{renderMathSegments(block, nextKey)}</p>;
 
-  const nodes: ReactNode[] = [];
-  let cursor = 0;
-  for (let i = 0; i < markers.length; i++) {
-    const marker = markers[i];
-    const boundaryStart = marker.index ?? 0;
-    const labelStart = boundaryStart + marker[0].length;
-    const end = i + 1 < markers.length ? (markers[i + 1].index ?? content.length) : content.length;
-
-    // Keep punctuation that separates parts at the END of the preceding text,
-    // never render it as a standalone line before the next label.
-    if (boundaryStart > cursor) {
-      nodes.push(...renderMathSegments(content.slice(cursor, boundaryStart), nextKey));
-    }
-    const partText = content.slice(labelStart, end).trim();
-    nodes.push(<div key={nextKey()} className="statement-line">
-      <span className="math-text-plain">{marker[2]}</span>{" "}{renderMathSegments(partText, nextKey)}
-    </div>);
-    cursor = end;
-  }
-  if (cursor < content.length) nodes.push(...renderMathSegments(content.slice(cursor), nextKey));
-  return <>{nodes}</>;
+      const nodes: ReactNode[] = [];
+      let cursor = 0;
+      for (let i = 0; i < markers.length; i++) {
+        const marker = markers[i];
+        const boundaryStart = marker.index ?? 0;
+        const labelStart = boundaryStart + marker[0].length;
+        const end = i + 1 < markers.length ? (markers[i + 1].index ?? block.length) : block.length;
+        if (boundaryStart > cursor) nodes.push(...renderMathSegments(block.slice(cursor, boundaryStart), nextKey));
+        const partText = block.slice(labelStart, end).trim();
+        nodes.push(<div key={nextKey()} className="statement-line">
+          <span className="math-text-plain">{marker[2]}</span>{" "}{renderMathSegments(partText, nextKey)}
+        </div>);
+        cursor = end;
+      }
+      if (cursor < block.length) nodes.push(...renderMathSegments(block.slice(cursor), nextKey));
+      return <div className="math-text-paragraph" key={nextKey()}>{nodes}</div>;
+    })}
+  </div>;
 }
 
 function renderMathSegments(text: string, nextKey: () => number): ReactNode[] {
