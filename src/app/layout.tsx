@@ -5,6 +5,7 @@ import "./learning.css";
 import "katex/dist/katex.min.css";
 import ThemeToggle from "@/components/theme-toggle";
 import MobileNavigation from "@/components/mobile-navigation";
+import GlobalBackButton from "@/components/global-back-button";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -47,6 +48,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <MobileNavigation accountName={accountName} />
       </div>
     </header>
+    <GlobalBackButton />
     {children}
     <footer className="site-footer">
       <div className="footer-inner">
