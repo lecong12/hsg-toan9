@@ -24,9 +24,6 @@ export default function MobileNavigation({ loggedIn = false }: { loggedIn?: bool
 
   return (
     <div className="mobile-navigation">
-      <Link className="mobile-home-button" href="/" aria-label="Về trang chủ" onClick={() => setOpen(false)}>
-        <span aria-hidden="true">⌂</span><span>Trang chủ</span>
-      </Link>
       <ThemeToggle />
       <button className="mobile-menu-button" type="button" aria-expanded={open} aria-controls="mobile-site-menu" onClick={() => setOpen((value) => !value)}>
         <span className="mobile-menu-icon" aria-hidden="true">{open ? "×" : "☰"}</span>
