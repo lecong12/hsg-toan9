@@ -8,7 +8,8 @@ import ThemeToggle from "@/components/theme-toggle";
 const links = [
   { href: "/search", label: "Kho đề · Tra cứu bài toán" },
   { href: "/exams", label: "Đề thi" },
-  { href: "/topics", label: "Chuyên đề" },
+  { href: "/topics", label: "Chuyên đề kiến thức" },
+  { href: "/methods", label: "Phương pháp giải toán" },
   { href: "/practice", label: "Luyện tập · Lịch sử bài làm" },
 ];
 
