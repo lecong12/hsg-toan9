@@ -147,11 +147,12 @@ export async function POST(request: NextRequest) {
           {
             role: "user",
             content: "ĐỀ BÀI:\n" + statement +
-              "\n\nTHANG ĐIỂM TỐI ĐA: " + rubric.max_score +
-              "\nBAREM ĐÃ ĐƯỢC DUYỆT (chỉ dùng các tiêu chí này):\n" + JSON.stringify(normalizedCriteria) +
-              "\n\nCÁC HƯỚNG GIẢI ĐƯỢC CHẤP NHẬN:\n" + JSON.stringify(rubric.accepted_approaches ?? []) +
-              "\n\nLỜI GIẢI THAM KHẢO:\n" + (rubric.reference_solution ?? "Không cung cấp") +
-              "\n\nBÀI LÀM HỌC SINH:\n" + attempt.answer_text +
+              "\\n\\nTHANG ĐIỂM: " + rubricMaxScore +
+              (hasPublishedRubric
+                ? "\\nBAREM ĐÃ ĐƯỢC DUYỆT (bắt buộc bám sát, không thêm tiêu chí):\\n" + JSON.stringify(normalizedCriteria)
+                : "\\nCHƯA CÓ BAREM ĐƯỢC DUYỆT. Hãy tự xây dựng barem tham khảo cho bài này trên thang 10 điểm, chia 2-6 tiêu chí có tên rõ ràng, điểm tối đa cộng đúng 10. Đây là barem AI đề xuất, không phải barem chính thức.")
+              + "\\n\\nCÁC HƯỚNG GIẢI ĐƯỢC CHẤP NHẬN:\\n" + JSON.stringify(rubric?.accepted_approaches ?? []) +
+              "\\n\\nLỜI GIẢI THAM KHẢO:\\n" + (rubric?.reference_solution ?? "Không cung cấp") +"\n\nBÀI LÀM HỌC SINH:\n" + attempt.answer_text +
               (attempt.answer_latex ? "\n\nLATEX:\n" + attempt.answer_latex : "") +
               "\n\nHãy chấm từng tiêu chí, nhận xét theo từng bước học sinh đã viết, chỉ rõ bằng chứng, lỗi và cách sửa. Nếu không có bước nào tương ứng với một tiêu chí, cho 0 điểm tiêu chí đó và giải thích. Điểm tổng phải là tổng điểm tiêu chí."
           }
