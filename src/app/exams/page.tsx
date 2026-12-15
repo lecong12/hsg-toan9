@@ -42,7 +42,7 @@ export default async function ExamsPage({searchParams}:{searchParams:Promise<{
   });
   const pageCount=Math.max(1,Math.ceil(filtered.length/pageSize)),page=Math.min(requestedPage,pageCount);
   const exams=filtered.slice((page-1)*pageSize,page*pageSize);
-  const getPdfUrl=(exam:Exam)=>exam.document?.map(doc=>doc.file_url).find((url):url is string=>!!url && /\\.pdf(?:[?#]|$)/i.test(url))??null;
+  const getPdfUrl=(exam:Exam)=>exam.document?.map(doc=>doc.file_url).find((url):url is string=>!!url && /\.pdf(?:[?#]|$)/i.test(url))??null;
   const query=(next:number)=>{const params=new URLSearchParams();for(const [k,v] of Object.entries({q,province,year,level,kind,verification}))if(v)params.set(k,v);params.set("page",String(next));return "/exams?"+params.toString();};
   const select=(name:string,label:string,items:string[],value:string)=><label className="filter-field"><span>{label}</span><select className="search-input" name={name} defaultValue={value}><option value="">Tất cả</option>{items.map(v=><option key={v} value={v}>{v}</option>)}</select></label>;
   return <main>
