@@ -446,3 +446,23 @@ html {
   background-color: var(--surface);
   border-color: var(--line);
 }
+
+/* Skip layout and paint work for long lists until cards approach the viewport. */
+.result-card,
+.exam-card,
+.topic-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 280px;
+}
+
+.topic-group {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result-card,
+  .exam-card {
+    transition: none;
+  }
+}
