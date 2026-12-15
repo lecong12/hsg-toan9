@@ -42,7 +42,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <Link href="/practice">Luyện tập</Link>
           <Link className="nav-account" href="/auth" title={user?.email ?? "Tài khoản"}>{accountName}</Link>
           <ThemeToggle />
-          <Link className="nav-cta" href="/search">Làm bài ngay <span aria-hidden="true">↗</span></Link>
+          <Link className="nav-cta" href="/search">Khám phá <span aria-hidden="true">↗</span></Link>
         </nav>
         <MobileNavigation accountName={accountName} />
       </div>
