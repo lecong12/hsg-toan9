@@ -17,7 +17,7 @@ const rows=(s:string):Row[]=>XLSX.utils.sheet_to_json<Row>(wb.Sheets[s],{defval:
 const data=Object.fromEntries(sheets.map(s=>[s,rows(s)])) as Record<string,Row[]>;
 const str=(v:unknown):string|null=>v===null||v===undefined||String(v).trim()===""?null:String(v).trim();
 const dateOnly=(v:unknown):string|null=>{const value=str(v);if(!value)return null;const dmy=value.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);if(dmy)return `${dmy[3]}-${dmy[2].padStart(2,"0")}-${dmy[1].padStart(2,"0")}`;const iso=value.match(/^(\d{4}-\d{2}-\d{2})/);return iso?iso[1]:value;};
-const split=(v:unknown)=>String(v??"").split(/[;；,，]/).map(x=>x.trim()).filter(Boolean);
+const split=(v:unknown)=>[...new Set(String(v??"").split(/[;；,，|｜]/).map(x=>x.trim()).filter(Boolean))];
 const directPdfUrl=(row:Row):string|null=>{
   const candidates=[str(row.NguonURL),str(row.GhiChu)].filter(Boolean) as string[];
   for(const candidate of candidates){
@@ -34,7 +34,7 @@ const unique=(sheet:string,key:string)=>{const seen=new Set<string>();data[sheet
 for(const [s,k] of [["DeThi","MaDe"],["BaiToan","MaBai"],["BoDe","MaBoDe"],["PhuongPhap","MaPP"],["ChuyenDe","MaCD"],["Nguon","MaNguon"]] as const) unique(s,k);
 const codes=(s:string,k:string)=>new Set(data[s].map(r=>str(r[k])).filter(Boolean) as string[]);
 const exam=codes("DeThi","MaDe"),src=codes("Nguon","MaNguon"),method=codes("PhuongPhap","MaPP"),topic=codes("ChuyenDe","MaCD"),set=codes("BoDe","MaBoDe");
-data.BaiToan.forEach((r,i)=>{for(const [f,valid] of [["MaDeNguon",exam],["MaPP",method],["MaCD",topic],["MaBoDe",set]] as const){const v=str(r[f]);if(v&&!valid.has(v))errors.push(`BaiToan dòng ${i+2}: ${f} không tồn tại: ${v}`);}});
+data.BaiToan.forEach((r,i)=>{for(const [f,valid] of [["MaDeNguon",exam]] as const){const v=str(r[f]);if(v&&!valid.has(v))errors.push(`BaiToan dòng ${i+2}: ${f} không tồn tại: ${v}`);}for(const [f,valid] of [["MaPP",method],["MaCD",topic],["MaBoDe",set]] as const){for(const code of split(r[f]))if(!valid.has(code))errors.push(`BaiToan dòng ${i+2}: ${f} không tồn tại: ${code}`);}});
 data.DeThi.forEach((r,i)=>{const v=str(r.MaNguon);if(v&&!src.has(v))errors.push(`DeThi dòng ${i+2}: MaNguon không tồn tại: ${v}`);});
 const questionCodes=codes("BaiToan","MaBai");
 data.BoDe.forEach((r,i)=>{for(const code of split(r.BaiToanUngDung)){if(!questionCodes.has(code))errors.push(`BoDe dòng ${i+2}: BaiToanUngDung không tồn tại: ${code}`);}});
@@ -77,12 +77,24 @@ const setIds=new Map((await must(db.from("question_sets").select("id,business_co
 const questionRows=data.BaiToan.map(r=>({business_code:str(r.MaBai),original_statement:str(r.DeBaiNguyenGoc)??"",normalized_statement:str(r.DeBaiChuanHoa),source_exam_id:examIds.get(str(r.MaDeNguon)??"")??null,question_number:str(r.CauSo),school_year:str(r.NamHoc),province:str(r.TinhThanh),topic:str(r.ChuDe),problem_type:str(r.DangToan),difficulty:str(r.DoKho),workbook_method:str(r.PhuongPhap),workbook_set:str(r.BoDe),verification_status:str(r.TrangThaiKiemChung),source_description:str(r.Nguon),notes:str(r.GhiChu),digitization_status:str(r.TrangThaiSoHoa),solution_document:str(r.TaiLieuLoiGiai),raw_data:r}));
 await upsert("questions",questionRows);
 const questionIds=new Map((await must(db.from("questions").select("id,business_code"))??[]).map((r:IdRow)=>[r.business_code,r.id]));
+const currentQuestionIds=[...questionIds.values()];
+const currentSetIds=[...setIds.values()];
+if(currentQuestionIds.length){
+  for(const table of ["exam_questions","question_topics","question_methods"]) {
+    const {error}=await db.from(table).delete().in("question_id",currentQuestionIds);
+    if(error)throw error;
+  }
+}
+if(currentSetIds.length){
+  const {error}=await db.from("question_set_questions").delete().in("question_set_id",currentSetIds);
+  if(error)throw error;
+}
 const solutionRows=data.BaiToan.filter(r=>str(r.LoiGiai)).map(r=>({question_id:questionIds.get(str(r.MaBai)??""),origin:"WORKBOOK",content:str(r.LoiGiai),verification_status:str(r.TrangThaiKiemChung),source_description:str(r.Nguon),is_preferred:true})).filter(r=>r.question_id);
 for(let i=0;i<solutionRows.length;i+=100)await must(db.from("solutions").upsert(solutionRows.slice(i,i+100),{onConflict:"question_id,origin,content"}));
 const linkRows=(table:string,records:Row[],conflict:string)=>upsert(table,records,conflict);
 await linkRows("exam_questions",data.BaiToan.filter(r=>examIds.has(str(r.MaDeNguon)??"")).map(r=>({exam_id:examIds.get(str(r.MaDeNguon)??""),question_id:questionIds.get(str(r.MaBai)??""),position:null})).filter(r=>r.question_id),"exam_id,question_id");
-await linkRows("question_topics",data.BaiToan.filter(r=>topicIds.has(str(r.MaCD)??"")).map(r=>({question_id:questionIds.get(str(r.MaBai)??""),topic_id:topicIds.get(str(r.MaCD)??"")})).filter(r=>r.question_id),"question_id,topic_id");
-await linkRows("question_methods",data.BaiToan.filter(r=>methodIds.has(str(r.MaPP)??"")).map(r=>({question_id:questionIds.get(str(r.MaBai)??""),method_id:methodIds.get(str(r.MaPP)??"")})).filter(r=>r.question_id),"question_id,method_id");
+const questionTopicLinks=data.BaiToan.flatMap(r=>split(r.MaCD).map(code=>({question_id:questionIds.get(str(r.MaBai)??""),topic_id:topicIds.get(code)}))).filter(r=>r.question_id&&r.topic_id);\nfor(let i=0;i<questionTopicLinks.length;i+=100)await must(db.from("question_topics").upsert(questionTopicLinks.slice(i,i+100),{onConflict:"question_id,topic_id"}));
+const questionMethodLinks=data.BaiToan.flatMap(r=>split(r.MaPP).map(code=>({question_id:questionIds.get(str(r.MaBai)??""),method_id:methodIds.get(code)}))).filter(r=>r.question_id&&r.method_id);\nfor(let i=0;i<questionMethodLinks.length;i+=100)await must(db.from("question_methods").upsert(questionMethodLinks.slice(i,i+100),{onConflict:"question_id,method_id"}));
 const setLinks=data.BoDe.flatMap(r=>split(r.BaiToanUngDung).map(code=>({question_set_id:setIds.get(str(r.MaBoDe)??""),question_id:questionIds.get(code)}))).filter(r=>r.question_set_id&&r.question_id);
 for(let i=0;i<setLinks.length;i+=100)await must(db.from("question_set_questions").upsert(setLinks.slice(i,i+100),{onConflict:"question_set_id,question_id"}));
 const methodTopicLinks=[...data.PhuongPhap.flatMap(r=>split(r.MaChuyenDeLienQuan).map(code=>({method_id:methodIds.get(str(r.MaPP)??""),topic_id:topicIds.get(code)}))),...data.ChuyenDe.flatMap(r=>split(r.PhuongPhapTrongTam).map(code=>({method_id:methodIds.get(code),topic_id:topicIds.get(str(r.MaCD)??"")})))].filter(r=>r.method_id&&r.topic_id);
