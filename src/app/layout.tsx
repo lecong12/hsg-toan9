@@ -25,7 +25,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <header className="site-header">
       <div className="nav-wrap">
         <Link className="brand" href="/">
-          <span className="brand-mark">H9</span>
+          <span className="brand-mark">T9</span>
           <span>LUYỆN TOÁN 9<small>KHO ĐỀ LUYỆN TOÁN 9</small></span>
         </Link>
         <nav className="nav-links" aria-label="Điều hướng chính">
