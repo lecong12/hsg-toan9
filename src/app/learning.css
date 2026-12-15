@@ -41,3 +41,17 @@
 .solve-card-link:hover{color:var(--green-2);border-color:var(--green)}
 @media(max-width:850px){.solve-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.solve-question-panel,.solve-editor-panel,.solve-ai-panel,.auth-card{padding:15px}.solve-textarea{min-height:260px}.practice-summary{gap:7px}.practice-summary>div{padding:11px}.practice-summary strong{font-size:19px}.solve-actions{justify-content:stretch}.solve-actions button{flex:1}.solve-ai-actions button{flex:1 1 42%}}
+
+
+/* Live math editor: rendered equation layer stays in sync with the editable textarea. */
+.solve-live-editor{position:relative;width:100%;min-height:310px;border:1px solid var(--line);border-radius:10px;background:var(--soft);overflow:hidden}
+.solve-live-editor:focus-within{border-color:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 15%,transparent)}
+.solve-live-preview{position:absolute;inset:0;z-index:1;overflow:hidden;padding:15px;color:var(--ink);font:13px/1.9 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;pointer-events:none}
+.solve-live-preview .math-inline{font-family:'STIX Two Math',serif;font-size:1.12em}
+.solve-live-preview .math-block{margin:.35rem 0;text-align:left}
+.solve-live-placeholder{color:var(--muted);opacity:.8}
+.solve-textarea-overlay{position:relative;z-index:2;display:block;min-height:310px;height:310px;resize:vertical;border:0!important;border-radius:0;background:transparent!important;color:transparent!important;-webkit-text-fill-color:transparent;caret-color:var(--green);box-shadow:none!important;white-space:pre-wrap;overflow-wrap:break-word}
+.solve-textarea-overlay::selection{background:color-mix(in srgb,var(--green) 28%,transparent)}
+.solve-textarea-overlay:focus{outline:none}
+.solve-textarea-overlay:disabled{opacity:1}
+@media(max-width:600px){.solve-live-editor{min-height:260px}.solve-textarea-overlay{min-height:260px;height:260px}.solve-live-preview{font-size:13px;line-height:1.9;padding:15px}}
