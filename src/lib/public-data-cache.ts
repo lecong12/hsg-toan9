@@ -70,3 +70,17 @@ export const getTopicRows = unstable_cache(
   ["hsg-topic-rows-v1"],
   { revalidate: 300, tags: ["hsg-public-data"] }
 );
+
+export const getMethodRows = unstable_cache(
+  async () => {
+    const { data, error } = await createPublicClient()
+      .from("questions")
+      .select("workbook_method,workbook_set")
+      .not("workbook_method", "is", null)
+      .range(0, 1999);
+    if (error) throw new Error("Không thể tải danh mục phương pháp giải.");
+    return data ?? [];
+  },
+  ["hsg-method-rows-v1"],
+  { revalidate: 300, tags: ["hsg-public-data"] }
+);
