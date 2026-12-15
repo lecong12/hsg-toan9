@@ -485,3 +485,15 @@ html {
   .mobile-menu-panel a:hover,.mobile-menu-panel a[aria-current="page"]{background:var(--mint);color:var(--green)}
 }
 @media(max-width:390px){.brand{gap:7px;font-size:12px}.brand small{font-size:8px}.brand-mark{width:34px;height:34px}.mobile-home-button,.mobile-menu-button{padding:0 8px;font-size:10px}.mobile-navigation{gap:5px}}
+
+
+/* Improve long-form solution readability, especially on narrow mobile screens. */
+.solution-item{padding:16px 17px;font-size:14px;line-height:1.95;color:var(--ink);overflow-wrap:anywhere}
+.solution-item .solution-meta{font-size:11px;line-height:1.6;margin-bottom:12px}
+.solution-content{white-space:pre-line;font-size:14px;line-height:2;overflow-wrap:anywhere;word-break:normal;color:var(--ink)}
+.solution-content .math-inline{display:inline;white-space:normal;overflow-wrap:anywhere}
+.solution-content .math-block{margin:10px 0;padding:7px 0;text-align:left}
+.solution-content .math-block .katex-display{text-align:left;overflow-x:auto;overflow-y:hidden;padding:2px 0 6px}
+.solution-content .math-text-plain{white-space:pre-line}
+.solution-item .muted{margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:11px;line-height:1.7}
+@media(max-width:600px){.solution-list{gap:10px}.solution-item{padding:14px 13px;font-size:14px;line-height:1.9}.solution-content{font-size:14px;line-height:1.95}.solution-content .math-block{margin:9px 0}}
