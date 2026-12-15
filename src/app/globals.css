@@ -406,3 +406,13 @@ body{background:var(--canvas);color:var(--ink);transition:background-color .2s,c
 
 button.filter-reset{appearance:none;border:0;background:transparent;padding:0;margin:0;font:inherit;font-size:12px;color:var(--green);font-weight:700;cursor:pointer}
 button.filter-reset:hover{text-decoration:underline;color:var(--green-2)}
+
+
+/* Lightweight route loading feedback */
+.route-loading{min-height:48vh;display:grid;align-content:start;gap:14px;padding-top:12px}
+.route-loading-bar{height:14px;border-radius:8px;background:linear-gradient(90deg,#e9eef2 25%,#f5f7f9 38%,#e9eef2 63%);background-size:400% 100%;animation:route-shimmer 1.35s ease infinite}
+.route-loading-bar.title{height:34px;width:min(360px,75%);margin-bottom:10px}
+.route-loading-bar.wide{width:100%;height:54px}
+.route-loading-bar.card{height:116px;width:100%;border:1px solid var(--line);border-radius:13px}
+@keyframes route-shimmer{0%{background-position:100% 0}100%{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.route-loading-bar{animation:none}}
