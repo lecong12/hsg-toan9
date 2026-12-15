@@ -29,8 +29,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <ThemeToggle />
           <Link className="nav-cta" href="/search">Khám phá ngân hàng <span aria-hidden="true">↗</span></Link>
         </nav>
+        <MobileNavigation />
       </div>
-      <MobileNavigation />
     </header>
     {children}
     <footer className="site-footer">
