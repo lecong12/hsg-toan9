@@ -44,10 +44,23 @@ export default function MathText({ content }: { content: string | null | undefin
     const marker = markers[i];
     const boundaryStart = marker.index ?? 0;
     const labelStart = boundaryStart + marker[1].length;
-    if (boundaryStart > cursor) nodes.push(...renderMathSegments(content.slice(cursor, boundaryStart), nextKey));
-    if (marker[1]) nodes.push(<span key={nextKey()} className="math-text-plain">{marker[1]}</span>);
     const end = i + 1 < markers.length ? (markers[i + 1].index ?? content.length) : content.length;
-    nodes.push(<div key={nextKey()} className="statement-line">{renderMathSegments(content.slice(labelStart, end).trim(), nextKey)}</div>);
+
+    // Keep punctuation that separates parts at the END of the preceding text,
+    // never render it as a standalone line before the next label.
+    if (boundaryStart > cursor) {
+      nodes.push(...renderMathSegments(content.slice(cursor, boundaryStart), nextKey));
+    }
+    const separator = marker[1].trim();
+    if (separator) {
+      const punctuation = separator.match(/[;:,.!?]$/)?.[0];
+      if (punctuation) nodes.push(<span key={nextKey()} className="math-text-plain">{punctuation}</span>);
+    }
+
+    const partText = content.slice(labelStart, end).trim();
+    nodes.push(<div key={nextKey()} className="statement-line">
+      <span className="math-text-plain">{marker[2]}</span>{" "}{renderMathSegments(partText, nextKey)}
+    </div>);
     cursor = end;
   }
   if (cursor < content.length) nodes.push(...renderMathSegments(content.slice(cursor), nextKey));
