@@ -1,7 +1,9 @@
+import Link from "next/link";
+
 export default function ClearExamFilters() {
   return (
-    <a className="filter-reset" href="/exams">
+    <Link className="filter-reset" href="/exams">
       Xóa bộ lọc
-    </a>
+    </Link>
   );
 }
