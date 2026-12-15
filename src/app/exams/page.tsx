@@ -30,7 +30,7 @@ export default async function ExamsPage({searchParams}:{searchParams:Promise<{
   if(level) examsQuery=examsQuery.eq("exam_level",level);
   if(kind) examsQuery=examsQuery.eq("exam_type",kind);
   if(verification) examsQuery=examsQuery.eq("verification_status",verification);
-  if(q) for(const term of norm(q).split(/\\s+/).filter(Boolean)) {
+  if(q) for(const term of norm(q).split(/\s+/).filter(Boolean)) {
     examsQuery=examsQuery.ilike("search_text", `%${term}%`);
   }
   const [examsResult,filterRows]=await Promise.all([
