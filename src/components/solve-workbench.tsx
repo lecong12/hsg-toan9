@@ -5,14 +5,14 @@ import MathText from "@/components/math-text";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 type Props={questionId:string;questionCode:string;statement:string};
 export default function SolveWorkbench({questionId,questionCode,statement}:Props){
- const [answer,setAnswer]=useState("");const [userReady,setUserReady]=useState(false);const [signedIn,setSignedIn]=useState(false);
+ const [answer,setAnswer]=useState("");const [userReady,setUserReady]=useState(false);const [signedIn,setSignedIn]=useState(false);const [accountName,setAccountName]=useState("bạn");
  const [attemptId,setAttemptId]=useState<string|null>(null);const [submitted,setSubmitted]=useState(false);const [saving,setSaving]=useState(false);
  const [savedAt,setSavedAt]=useState("");const [message,setMessage]=useState("");const [aiOutput,setAiOutput]=useState("");const [aiBusy,setAiBusy]=useState(false);
  const [gradeBusy,setGradeBusy]=useState(false);const [gradeError,setGradeError]=useState("");const [gradeResult,setGradeResult]=useState<{score:number;max_score:number;confidence:number;feedback:string;criteria:{rubric_id:string|null;rubric_version:number|null;rubric_source:"PUBLISHED_TEACHER_RUBRIC"|"AI_GENERATED_PROVISIONAL";criteria:{criterion_id:string;criterion_name:string;points_awarded:number;max_points:number;assessment:string;evidence:string}[];step_comments:{step_number:number;status:string;comment:string;correction:string;points_awarded:number}[];strengths:string[];improvements:string[];suggested_solution:string};created_at:string}|null>(null);
  const editorRef=useRef<HTMLTextAreaElement>(null);const livePreviewRef=useRef<HTMLDivElement>(null);const draftKey="hsg-practice-draft-"+questionId;
  useEffect(()=>{
   try{const draft=localStorage.getItem(draftKey);if(draft){const restored=JSON.parse(draft).answer??"";Promise.resolve().then(()=>setAnswer(restored));}}catch{}
-  let active=true;createSupabaseBrowserClient().auth.getUser().then(({data})=>{if(active){setSignedIn(!!data.user);setUserReady(true);}});
+  let active=true;createSupabaseBrowserClient().auth.getUser().then(({data})=>{if(active){const user=data.user;setSignedIn(!!user);const metadata=user?.user_metadata??{};const name=metadata.full_name??metadata.name??metadata.display_name??metadata.user_name??(user?.email?user.email.split("@")[0]:"bạn");setAccountName(String(name).trim()||"bạn");setUserReady(true);}});
   return()=>{active=false;};
  },[draftKey]);
  useEffect(()=>{try{localStorage.setItem(draftKey,JSON.stringify({answer,updatedAt:new Date().toISOString()}));}catch{console.warn("Không thể lưu bản nháp cục bộ trên thiết bị này.");}},[answer,draftKey]);
@@ -75,7 +75,7 @@ export default function SolveWorkbench({questionId,questionCode,statement}:Props
   <div className="solve-grid">
    <section className="solve-question-panel"><h2>Đề bài</h2><div className="solve-question-content"><MathText content={statement}/></div><div className="solve-question-hint">Đọc kỹ giả thiết, xác định điều phải chứng minh hoặc tìm giá trị cần xác định trước khi triển khai lời giải.</div></section>
    <section className="solve-editor-panel">
-    <div className="solve-editor-title"><h2>Lời giải của em</h2><span>{answer.length.toLocaleString("vi-VN")} ký tự</span></div>
+    <div className="solve-editor-title"><h2>Lời giải của {accountName}</h2><span>{answer.length.toLocaleString("vi-VN")} ký tự</span></div>
     <div className="math-toolbar" aria-label="Chèn ký hiệu toán học">
      <button type="button" onClick={()=>insertText("\\(  \\)")} title="Công thức trong dòng">x</button>
      <button type="button" onClick={()=>insertText("\\[\n  \\]")} title="Công thức riêng dòng">∑</button>
