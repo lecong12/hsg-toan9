@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -16,22 +16,11 @@ function getPublicOrigin() {
   }
   return process.env.NODE_ENV === "production" ? "https://hsg-toan9.onrender.com" : window.location.origin;
 }
-export default function AuthForm() {
+const oauthMessages: Record<string, string> = { missing_code: "Google chưa trả mã xác thực về website. Hãy thử đăng nhập lại.", exchange_failed: "Google đã chuyển về website nhưng Supabase không đổi được mã đăng nhập. Vui lòng kiểm tra log Render để biết nguyên nhân.", no_session: "Supabase chưa tạo được phiên đăng nhập. Vui lòng thử lại.", callback_failed: "Có lỗi xảy ra khi hoàn tất đăng nhập Google. Vui lòng thử lại." };\nexport default function AuthForm({ oauthError }: { oauthError?: string }) {
   const router=useRouter();
   const [mode,setMode]=useState<"signin"|"signup">("signin");
   const [name,setName]=useState(""); const [email,setEmail]=useState(""); const [password,setPassword]=useState("");
-  const [busy,setBusy]=useState(false); const [message,setMessage]=useState(""); const [error,setError]=useState("");
-  useEffect(() => {
-    const reason = new URLSearchParams(window.location.search).get("oauth_error");
-    if (!reason) return;
-    const messages: Record<string, string> = {
-      missing_code: "Google chưa trả mã xác thực về website. Hãy thử đăng nhập lại.",
-      exchange_failed: "Google đã chuyển về website nhưng Supabase không đổi được mã đăng nhập. Vui lòng kiểm tra log Render để biết nguyên nhân.",
-      no_session: "Supabase chưa tạo được phiên đăng nhập. Vui lòng thử lại.",
-      callback_failed: "Có lỗi xảy ra khi hoàn tất đăng nhập Google. Vui lòng thử lại."
-    };
-    setError(messages[reason] ?? "Đăng nhập Google chưa hoàn tất. Vui lòng thử lại.");
-  }, []);
+  const [busy,setBusy]=useState(false); const [message,setMessage]=useState(""); const [error,setError]=useState(oauthError ? (oauthMessages[oauthError] ?? "Đăng nhập Google chưa hoàn tất. Vui lòng thử lại.") : "");
   async function handleSubmit(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();setBusy(true);setMessage("");setError("");
     const supabase=createSupabaseBrowserClient();const next=safeNext(new URLSearchParams(window.location.search).get("next"));
