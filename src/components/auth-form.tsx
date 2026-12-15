@@ -24,6 +24,21 @@ export default function AuthForm() {
     } catch(caught){setError(caught instanceof Error?caught.message:"Không thể xác thực. Vui lòng thử lại.");}
     finally{setBusy(false);}
   }
+  async function handleGoogleSignIn() {
+    setBusy(true);setMessage("");setError("");
+    const supabase=createSupabaseBrowserClient();
+    const next=safeNext(new URLSearchParams(window.location.search).get("next"));
+    try {
+      const {error:authError}=await supabase.auth.signInWithOAuth({
+        provider:"google",
+        options:{redirectTo:window.location.origin+"/auth/callback?next="+encodeURIComponent(next)}
+      });
+      if(authError) throw authError;
+    } catch(caught) {
+      setError(caught instanceof Error?caught.message:"Không thể đăng nhập bằng Google. Vui lòng thử lại.");
+      setBusy(false);
+    }
+  }
   return <section className="auth-card">
     <div className="auth-tabs" role="tablist" aria-label="Chọn hình thức tài khoản">
       <button type="button" className={mode==="signin"?"active":""} onClick={()=>{setMode("signin");setError("");setMessage("");}}>Đăng nhập</button>
@@ -35,6 +50,15 @@ export default function AuthForm() {
       <label>Mật khẩu<input type="password" autoComplete={mode==="signin"?"current-password":"new-password"} value={password} onChange={e=>setPassword(e.target.value)} required minLength={8} placeholder="Ít nhất 8 ký tự"/></label>
       <button className="button-primary auth-submit" type="submit" disabled={busy}>{busy?"Đang xử lý…":mode==="signin"?"Đăng nhập":"Tạo tài khoản"}</button>
     </form>
+    <div style={{display:"flex",alignItems:"center",gap:12,margin:"18px 0",color:"var(--muted)",fontSize:12}}>
+      <span style={{height:1,flex:1,background:"var(--line)"}} />
+      <span>Hoặc tiếp tục với</span>
+      <span style={{height:1,flex:1,background:"var(--line)"}} />
+    </div>
+    <button type="button" onClick={handleGoogleSignIn} disabled={busy} aria-label="Đăng nhập bằng Google" style={{width:"100%",minHeight:46,display:"flex",alignItems:"center",justifyContent:"center",gap:10,border:"1px solid var(--line)",borderRadius:10,background:"var(--surface)",color:"var(--ink)",fontWeight:700,cursor:busy?"wait":"pointer",opacity:busy?.65:1}}>
+      <span aria-hidden="true" style={{fontSize:19,fontWeight:800,color:"#4285F4"}}>G</span>
+      {busy?"Đang chuyển đến Google…":"Đăng nhập bằng Google"}
+    </button>
     {error&&<p className="auth-error" role="alert">{error}</p>}{message&&<p className="auth-message" role="status">{message}</p>}
     <p className="auth-note">Bài làm nháp trên thiết bị vẫn được lưu cục bộ. Đăng nhập để đồng bộ và nộp bài lên tài khoản.</p>
   </section>;
