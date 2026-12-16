@@ -2,6 +2,7 @@
 import { useEffect,useRef,useState } from "react";
 import Link from "next/link";
 import MathText from "@/components/math-text";
+import EquationOcr from "@/components/equation-ocr";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 type Props={questionId:string;questionCode:string;statement:string};
 export default function SolveWorkbench({questionId,questionCode,statement}:Props){
@@ -76,6 +77,7 @@ export default function SolveWorkbench({questionId,questionCode,statement}:Props
    <section className="solve-question-panel"><h2>Đề bài</h2><div className="solve-question-content"><MathText content={statement}/></div><div className="solve-question-hint">Đọc kỹ giả thiết, xác định điều phải chứng minh hoặc tìm giá trị cần xác định trước khi triển khai lời giải.</div></section>
    <section className="solve-editor-panel">
     <div className="solve-editor-title"><h2>Lời giải của {accountName}</h2><span>{answer.length.toLocaleString("vi-VN")} ký tự</span></div>
+    <EquationOcr onInsert={(recognized)=>insertText("\n\n"+recognized+"\n")} disabled={submitted}/>
     <div className="math-toolbar" aria-label="Chèn ký hiệu toán học">
      <button type="button" onClick={()=>insertText("\\(  \\)")} title="Công thức trong dòng">x</button>
      <button type="button" onClick={()=>insertText("\\[\n  \\]")} title="Công thức riêng dòng">∑</button>
