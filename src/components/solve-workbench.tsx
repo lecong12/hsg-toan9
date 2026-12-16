@@ -21,7 +21,7 @@ export default function SolveWorkbench({questionId,questionCode,statement}:Props
   if(!signedIn||!attemptId||submitted)return;
   const timer=window.setTimeout(async()=>{
    setSaving(true);
-   try{const response=await fetch("/api/practice",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"save",attemptId,answerText:answer,answerLatex:""})});
+   try{const response=await fetch("/api/practice",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"save",attemptId,answerText:answer,answerLatex:answer})});
     const data=await response.json();if(response.ok)setSavedAt(data.savedAt??new Date().toISOString());else setMessage(data.error??"Chưa đồng bộ được bản nháp.");
    }catch{setMessage("Mất kết nối. Bản nháp vẫn được lưu trên thiết bị.");}finally{setSaving(false);}
   },1400);
@@ -40,7 +40,7 @@ export default function SolveWorkbench({questionId,questionCode,statement}:Props
  async function saveToAccount(){
   if(!signedIn){window.location.assign("/auth?next="+encodeURIComponent("/solve/"+questionId));return;}
   setSaving(true);setMessage("");
-  try{const id=await ensureAttempt();const response=await fetch("/api/practice",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"save",attemptId:id,answerText:answer,answerLatex:""})});
+  try{const id=await ensureAttempt();const response=await fetch("/api/practice",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"save",attemptId:id,answerText:answer,answerLatex:answer})});
    const data=await response.json();if(!response.ok)throw new Error(data.error??"Không thể lưu bài.");setSavedAt(data.savedAt??new Date().toISOString());setMessage("Đã lưu bài làm vào tài khoản.");
   }catch(error){setMessage(error instanceof Error?error.message:"Không thể lưu bài.");}finally{setSaving(false);}
  }
@@ -49,7 +49,7 @@ export default function SolveWorkbench({questionId,questionCode,statement}:Props
   if(!signedIn){window.location.assign("/auth?next="+encodeURIComponent("/solve/"+questionId));return;}
   if(!window.confirm("Nộp bài? Sau khi nộp, lời giải này sẽ được khóa và không thể chỉnh sửa."))return;
   setSaving(true);setMessage("");
-  try{const id=await ensureAttempt();const response=await fetch("/api/practice",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"submit",attemptId:id,answerText:answer,answerLatex:""})});
+  try{const id=await ensureAttempt();const response=await fetch("/api/practice",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"submit",attemptId:id,answerText:answer,answerLatex:answer})});
    const data=await response.json();if(!response.ok)throw new Error(data.error??"Không thể nộp bài.");setSubmitted(true);localStorage.removeItem(draftKey);setMessage("Đã nộp bài thành công. Bài làm đã được lưu vào lịch sử luyện tập.");
   }catch(error){setMessage(error instanceof Error?error.message:"Không thể nộp bài.");}finally{setSaving(false);}
  }
@@ -83,7 +83,15 @@ export default function SolveWorkbench({questionId,questionCode,statement}:Props
      <button type="button" onClick={()=>insertText("\\[\n  \\]")} title="Công thức riêng dòng">∑</button>
      <button type="button" onClick={()=>insertText("\\frac{a}{b}")} title="Phân số">a/b</button>
      <button type="button" onClick={()=>insertText("\\sqrt{x}")} title="Căn bậc hai">√</button>
+     <button type="button" onClick={()=>insertText("x^{2}")} title="Luỹ thừa">x²</button>
+     <button type="button" onClick={()=>insertText("x_{n}")} title="Chỉ số dưới">xₙ</button>
      <button type="button" onClick={()=>insertText("\\leq ")} title="Nhỏ hơn hoặc bằng">≤</button>
+     <button type="button" onClick={()=>insertText("\\geq ")} title="Lớn hơn hoặc bằng">≥</button>
+     <button type="button" onClick={()=>insertText("\\pi ")} title="Pi">π</button>
+     <button type="button" onClick={()=>insertText("\\begin{cases}\n  x & = a \\\\\n  y & = b\n\\end{cases}")} title="Hệ phương trình">cases</button>
+     <button type="button" onClick={()=>insertText("\\begin{pmatrix}\n  a & b \\\\\n  c & d\n\\end{pmatrix}")} title="Ma trận">[ ]</button>
+     <button type="button" onClick={()=>insertText("\\sum_{i=1}^{n} ")} title="Tổng">Σ</button>
+     <button type="button" onClick={()=>insertText("\\infty ")} title="Vô cực">∞</button>
      <button type="button" onClick={()=>insertText("\\Rightarrow ")} title="Suy ra">⇒</button>
     </div>
     <div className="solve-live-editor">

@@ -27,7 +27,7 @@ export async function POST(req:NextRequest){
   const response=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{Authorization:"Bearer "+process.env.OPENAI_API_KEY,"Content-Type":"application/json"},body:JSON.stringify({
    model:process.env.OPENAI_MODEL||"gpt-6",
    input:[
-    {role:"system",content:"Bạn là trợ lý bồi dưỡng học sinh giỏi Toán lớp 9. Ưu tiên phương pháp THCS, lập luận chặt chẽ, nêu điều kiện và tự kiểm tra kết quả. "+purposes[parsed.data.purpose]+" Không bịa nguồn, định lý hoặc dữ kiện. Phân biệt rõ nhận xét tham khảo của AI với kết quả chấm chính thức. Khi kiểm tra lời giải, chấp nhận mọi cách giải đúng và tương đương, không ép theo một đáp án mẫu."},
+    {role:"system",content:"Bạn là trợ lý bồi dưỡng học sinh giỏi Toán lớp 9. Ưu tiên phương pháp THCS, lập luận chặt chẽ, nêu điều kiện và tự kiểm tra kết quả. "+purposes[parsed.data.purpose]+" Không bịa nguồn, định lý hoặc dữ kiện. Phân biệt rõ nhận xét tham khảo của AI với kết quả chấm chính thức. Khi kiểm tra lời giải, chấp nhận mọi cách giải đúng và tương đương, không ép theo một đáp án mẫu. Luôn viết công thức toán bằng LaTeX: dùng \\( ... \\) cho công thức trong dòng và \\[ ... \\] cho công thức riêng dòng; dùng \\frac, \\sqrt, \\begin{cases}, \\begin{pmatrix}, \\sum, \\int và các ký hiệu LaTeX phù hợp."},
     {role:"user",content:"Ngữ cảnh bài toán và bài làm:\n"+(parsed.data.context??"Không có")+"\n\nYêu cầu:\n"+parsed.data.prompt}
    ]
   })});
